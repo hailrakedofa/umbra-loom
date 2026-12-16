@@ -102,7 +102,7 @@
     return { schema: 'umbra-loom/1', sky: obj.sky, light: [...obj.light], actors };
   }
   function history(limit = 60) {
-    let previous = [], next = [];
+    const previous = []; let next = [];
     const step = (from, to, state) => {
       if (from.length === 0) return state;
       to.push(copy(state));

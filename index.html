@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Umbra Loom · A pocket shadow theatre</title>
+    <meta
+      name="description"
+      content="Match light and shadow in six hand-drawn puzzles, then build a luminous print of your own."
+    />
+    <meta name="theme-color" content="#101f26" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect fill='%23132029' width='50' height='50' rx='12'/%3E%3Cpath fill='%23f2c582' d='M29 6a19 19 0 1 0 15 22A16 16 0 0 1 29 6M34 8l2 8 7 2-7 2-2 8-2-8-7-2 7-2Z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M11 4 6 9H3v6h3l5 5ZM15 8q4 4 0 8M18 5q7 7 0 14" />
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5ZM16 9l6 6M22 9l-6 6" /></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.8M12 17h.01" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M3 10h11a6 6 0 0 1 0 12h-1M9 4l-6 6 6 6" transform="translate(0 -2)" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20.5 10a8.5 8.5 0 1 0-.7 6M15 10h6V4" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24">
+        <path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4M12 17v-6l2-2m-2 2-2-2" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h7v4M3 19l3-7h16l-3 7Z" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h13l5 5v13H3ZM8 3v6h8V3M7 21v-7h10v7" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+      </symbol>
+      <symbol id="i-art" viewBox="0 0 24 24">
+        <path d="M3 5h18v14H3ZM3 17l6-6 5 5 3-3 4 4" />
+        <circle cx="15" cy="9" r="1.2" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" /></symbol>
+      <symbol id="i-front" viewBox="0 0 24 24"><path d="M4 5h16M12 10v11m-5-6 5-5 5 5" /></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 6v12H2ZM16 6v12h6Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+      </symbol>
+      <symbol id="i-add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24">
+        <path
+          d="M8 13V4a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6q0 4-4 6H9q-3-2-6-9 0-3 3-1l2 3"
+        />
+      </symbol>
+    </svg>
+    <header>
+      <div class="frame head">
+        <div class="wordmark">
+          <svg viewBox="0 0 43 43" aria-hidden="true">
+            <circle cx="21.5" cy="21.5" r="19.5" fill="none" stroke="currentColor" />
+            <path
+              fill="currentColor"
+              d="M22 5A16.5 16.5 0 1 0 38 24Q26 33 16 24Q8 13 22 5ZM27 6Q27 15 37 17Q28 18 27 28Q25 19 17 17Q26 15 27 6Z"
+            />
+          </svg>
+          Umbra <i>Loom</i>
+        </div>
+        <nav aria-label="Mode">
+          <button id="theatre" aria-pressed="true">
+            <svg><use href="#i-sun" /></svg>Theatre
+          </button>
+          <button id="studio" aria-pressed="false">
+            <svg><use href="#i-art" /></svg>Print studio
+          </button>
+        </nav>
+        <div class="utility">
+          <button id="sound" aria-pressed="false" aria-label="Sound" title="Enable sound">
+            <svg><use href="#i-mute" /></svg>
+          </button>
+          <button id="help" aria-label="How to play" title="How to play (?)">
+            <svg><use href="#i-help" /></svg><span>Help</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <noscript>Turn on JavaScript to light the theatre.</noscript>
+    <main class="frame">
+      <section class="work" aria-label="Theatre and controls">
+        <div class="easel">
+          <div class="bezel">
+            <div class="window">
+              <canvas
+                id="screen"
+                width="1440"
+                height="900"
+                tabindex="0"
+                role="application"
+                aria-label="Shadow theatre"
+                aria-describedby="message controls-note"
+              >
+                Use the piece controls to select, move and place a shadow.
+              </canvas>
+              <div class="corner tl"></div>
+              <div class="corner tr"></div>
+              <div class="corner bl"></div>
+              <div class="corner br"></div>
+              <div id="note" hidden></div>
+            </div>
+          </div>
+          <div class="under">
+            <div class="status">
+              <svg aria-hidden="true"><use href="#i-hand" /></svg
+              ><span id="message">Drag a piece to move its shadow.</span>
+            </div>
+            <div class="row tools">
+              <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+                <svg><use href="#i-undo" /></svg>
+              </button>
+              <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+                <svg class="mirror"><use href="#i-undo" /></svg>
+              </button>
+              <span></span>
+              <button id="motion" title="Pause animation" aria-label="Pause animation">
+                <svg><use href="#i-pause" /></svg>
+              </button>
+              <button id="reset" title="Restart plate" aria-label="Restart plate">
+                <svg class="mirror"><use href="#i-rotate" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <aside id="puzzle">
+          <div class="row titleline">
+            <span class="label" id="number"></span>
+            <div class="row arrows">
+              <button id="prev" aria-label="Previous plate" title="Previous plate">
+                <svg><use href="#i-back" /></svg>
+              </button>
+              <button id="next" aria-label="Next plate" title="Next plate">
+                <svg><use href="#i-next" /></svg>
+              </button>
+            </div>
+          </div>
+          <h1 id="name"></h1>
+          <p id="objective"></p>
+          <div id="solving">
+            <div class="row space section-label"><span>Glass pieces</span><span id="count"></span></div>
+            <div id="pieces" class="row" aria-label="Choose a piece"></div>
+            <div id="piece-meta" class="row space">
+              <span id="selected"></span><span id="rotation"></span>
+            </div>
+            <div class="row actions">
+              <button class="box" id="turnleft" aria-label="Turn left" title="Turn left (Shift+R)">
+                <svg class="mirror"><use href="#i-rotate" /></svg>45°
+              </button>
+              <button class="box" id="rotate" aria-label="Turn right" title="Turn right (R)">
+                <svg><use href="#i-rotate" /></svg>45°
+              </button>
+              <button class="box" id="hint" aria-pressed="false" title="Show a hint (H)">
+                <svg><use href="#i-light" /></svg><span>Hint</span>
+              </button>
+            </div>
+            <button class="instruction" id="demo">
+              <svg><use href="#i-play" /></svg>Watch a move
+            </button>
+            <button class="instruction" id="assist" hidden>
+              <svg><use href="#i-check" /></svg>Place this piece for me
+            </button>
+          </div>
+          <div id="solved" hidden>
+            <div class="finished">
+              <svg><use href="#i-check" /></svg><span id="done-label"></span>
+            </div>
+            <button class="box primary" id="advance">
+              <span>Next plate</span><svg><use href="#i-arrow" /></svg>
+            </button>
+            <div class="row actions">
+              <button id="print" class="box">
+                <svg><use href="#i-download" /></svg>Save PNG
+              </button>
+              <button id="remix" class="box">
+                <svg><use href="#i-art" /></svg>Remix
+              </button>
+            </div>
+          </div>
+        </aside>
+        <aside id="editing" hidden>
+          <div class="row space titleline">
+            <span class="label">Print studio</span>
+            <div class="row">
+              <button id="save" aria-label="Save editable scene" title="Save editable scene (.json)">
+                <svg><use href="#i-save" /></svg>
+              </button>
+              <button id="open" aria-label="Open scene" title="Open scene (.json)">
+                <svg><use href="#i-open" /></svg>
+              </button>
+              <input id="file" type="file" accept=".json,application/json" hidden />
+            </div>
+          </div>
+          <div class="row space section-label"><label for="layer">Layer</label><span id="layers"></span></div>
+          <select id="layer"></select>
+          <div class="row space palette-label"><span>Light</span><span id="sky-name"></span></div>
+          <div class="row colors" id="skies" aria-label="Lighting palettes"></div>
+          <div id="actor-controls">
+            <div class="row space sliders">
+              <label for="scale">Size</label
+              ><input type="range" id="scale" min="20" max="180" step="1" /><output for="scale"></output>
+            </div>
+            <div class="row space sliders">
+              <label for="depth">Lift</label
+              ><input type="range" id="depth" min="0" max="32" step="1" /><output for="depth"></output>
+            </div>
+            <div class="row colors" id="inks" aria-label="Ink color"><span>Ink</span></div>
+            <div class="row edit-actions">
+              <button class="box" id="spin" title="Rotate clockwise (R)" aria-label="Rotate layer">
+                <svg><use href="#i-rotate" /></svg>
+              </button>
+              <button
+                class="box"
+                id="flip"
+                title="Flip horizontally"
+                aria-label="Flip layer"
+                aria-pressed="false"
+              >
+                <svg><use href="#i-flip" /></svg>
+              </button>
+              <button class="box" id="front" title="Bring to front" aria-label="Bring to front">
+                <svg><use href="#i-front" /></svg>
+              </button>
+              <button class="box" id="delete" title="Remove (Delete)" aria-label="Remove layer">
+                <svg><use href="#i-trash" /></svg>
+              </button>
+            </div>
+          </div>
+          <p id="lamp-controls" hidden>
+            Drag the small sun handle to change the light. Choose a figure below to add it to your print.
+          </p>
+          <button id="export" class="box primary">
+            <svg><use href="#i-download" /></svg>Export PNG
+          </button>
+        </aside>
+      </section>
+      <section class="collection" aria-labelledby="collection">
+        <div class="row space">
+          <h2 id="collection">The collection</h2>
+          <span id="collection-count"></span>
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+      <div class="sr" id="live" role="status" aria-live="polite"></div>
+      <p id="controls-note" class="sr">
+        Number keys select pieces. Arrow keys move. R rotates. H shows a hint. Question mark opens help.
+      </p>
+      <p id="storage" hidden>
+        Local saves are unavailable. Keep this tab open or save an editable scene in Print studio.
+      </p>
+    </main>
+    <dialog id="manual" aria-labelledby="manual-title">
+      <div class="row space">
+        <span class="label">Field notes</span>
+        <button id="close" aria-label="Close help">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <h2 id="manual-title">Playing with light</h2>
+      <p>
+        Drag a colored glass piece. The lamp throws its dark shadow away from the sun. Fit the
+        <strong>shadow</strong> inside the dashed outline and release. A short sparkle means it has settled
+        into the print.
+      </p>
+      <p>
+        On later plates, turn the glass in 45° steps. Try <strong>Watch a move</strong> for a rehearsal that
+        never changes your progress. <strong>Hint</strong> shows the exact position and offers to place the
+        piece.
+      </p>
+      <h3>Without dragging</h3>
+      <p>
+        Select a piece, then tap its dotted target. In Print studio, select a layer and tap open space to move
+        it.
+      </p>
+      <dl>
+        <dt><kbd>1</kbd>–<kbd>5</kbd></dt>
+        <dd>Select a puzzle piece</dd>
+        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt>
+        <dd>Move · hold Shift for larger steps</dd>
+        <dt><kbd>R</kbd> <kbd>Shift R</kbd></dt>
+        <dd>Rotate right or left</dd>
+        <dt><kbd>H</kbd></dt>
+        <dd>Toggle hint</dd>
+        <dt><kbd>Ctrl Z</kbd> <kbd>Ctrl Shift Z</kbd></dt>
+        <dd>Undo and redo · ⌘ on Mac</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>Cancel drag, preview or hint</dd>
+      </dl>
+      <h3>Print studio</h3>
+      <p>
+        Choose a miniature to add a figure, drag the sun handle to cast shadows, or adjust
+        <strong>Lift</strong> to pull a cutout away from the screen. The disk saves editable scenes and the
+        folder opens them. PNG prints have no guides.
+      </p>
+      <p class="fine">
+        Your work stays in this browser where local storage is available. Sound is optional. Nothing is
+        uploaded.
+      </p>
+    </dialog>
+    <script src="src/plates.js"></script>
+    <script src="src/loom.js"></script>
+    <script src="src/paper.js"></script>
+    <script src="src/theatre.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

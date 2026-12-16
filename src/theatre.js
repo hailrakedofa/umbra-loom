@@ -173,7 +173,7 @@ window.Theatre = (() => {
     }
   }
   function puzzle(c,p,selected,t,hint,dragging) {
-    const { pieces,light }=plates[p.id];
+    const { pieces }=plates[p.id];
     if(solved(p)) { hero(c,p.id,t); return; }
     const loose = p.pieces.map((_,i)=>i).filter(i=>!p.pieces[i].fixed);
     const order = [...loose.filter(i=>i!==selected), ...loose.filter(i=>i===selected)];
@@ -270,6 +270,12 @@ window.Theatre = (() => {
     }
     return -1;
   }
+  function onTarget(p,index,xy,pad=12) {
+    if (index<0)return false;
+    const piece=plates[p.id].pieces[index];
+    return contains(piece,...local(xy,piece.at,0,1,piece.mirror),pad) ||
+      Math.hypot(piece.at[0]-xy[0],piece.at[1]-xy[1])<24;
+  }
   function pickActor(s,xy,pad=12) {
     if(Math.hypot(xy[0]-s.light[0],xy[1]-s.light[1])<Math.max(27,pad))return -1;
     for (const margin of [0,pad])for(let i=s.actors.length-1;i>=0;i--) {
@@ -281,5 +287,5 @@ window.Theatre = (() => {
     }
     return -2;
   }
-  return { render, miniature, pickPiece, pickActor, inks };
+  return { render, miniature, pickPiece, pickActor, onTarget, inks };
 })();
