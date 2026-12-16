@@ -130,7 +130,7 @@
       '<span class="thumb"><canvas width="432" height="270"></canvas><span></span></span>' +
         '<span class="caption"><i>' +
         two(i + 1) +
-        '</i>' +
+        '</i> ' +
         plate.title +
         '</span>',
       () => (studio ? add(i) : switchPlate(i))
@@ -172,7 +172,8 @@
       b.disabled = studio && scene.actors.length >= Loom.LIMIT;
       if (studio) b.removeAttribute('aria-pressed');
       else press(b, i === page);
-      const label = (studio ? 'Add ' : '') + plates[i].title + (!studio && done ? ' · complete' : '');
+      const label =
+        (studio ? 'Add ' : '') + two(i + 1) + ' ' + plates[i].title + (!studio && done ? ' · complete' : '');
       b.title = label;
       b.setAttribute('aria-label', label);
     });
