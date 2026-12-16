@@ -524,6 +524,14 @@
     dirty = true;
     status();
   }
+  // A fast drag is artwork input, not a page fling that consumes the next toolbar tap.
+  screen.addEventListener(
+    'touchmove',
+    (e) => {
+      if (drag && e.cancelable) e.preventDefault();
+    },
+    { passive: false }
+  );
   screen.addEventListener('pointerdown', (e) => {
     if (drag || e.button !== 0 || !e.isPrimary || (!studio && solved(puzzle()))) return;
     e.preventDefault();

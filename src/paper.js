@@ -283,9 +283,23 @@ window.Paper = (() => {
     }
     c.restore();
   }
+  // Re-light the sky without painting thousands of static tree paths on every drag.
+  // The cache belongs to this specific output; switching palettes releases its old layer.
+  const terrain = new WeakMap();
   function paint(c,id,light) {
-    const colors=plates[id].colors, ink=colors[7];
-    sky(c,id,colors,light); land(c,id,colors);
+    const colors=plates[id].colors, ink=colors[7], {width,height}=c.canvas;
+    sky(c,id,colors,light);
+    let found=terrain.get(c.canvas);
+    if (!found || found.id!==id || found.image.width!==width || found.image.height!==height) {
+      const image=document.createElement('canvas');
+      image.width=width; image.height=height;
+      const plane=image.getContext('2d');
+      plane.scale(width/W,height/H);
+      land(plane,id,colors);
+      found={id,image};
+      terrain.set(c.canvas,found);
+    }
+    c.drawImage(found.image,0,0,W,H);
     if (id===2) meadow(c,colors);
     else if (id===3 || id===5) highland(c,id,colors);
     else lake(c,id,colors,light);

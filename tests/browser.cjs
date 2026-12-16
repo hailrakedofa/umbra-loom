@@ -231,6 +231,51 @@ async function interactions(browser) {
   await finish();
   console.log('Passed keyboard, rehearsal, undo, studio, persistence and file export.');
 }
+async function touchAndLight(browser) {
+  const { page: p, finish } = await fresh(browser, 390, 844, packed);
+  const session = await p.context().newCDPSession(p);
+  const coords = await coordinates(p);
+  async function touch(type, pair) {
+    const [x, y] = pair ? coords(pair) : [0, 0];
+    await session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: pair ? [{ x, y, id: 1, radiusX: 3, radiusY: 3 }] : [],
+    });
+  }
+  const initial = await p.locator('#screen').screenshot();
+  await touch('touchStart', [796, 228]);
+  await touch('touchMove', [612, 246]);
+  await touch('touchCancel');
+  equal(await p.textContent('#count'), '0 / 3', 'touch cancellation leaves progress alone');
+  yes(initial.equals(await p.locator('#screen').screenshot()), 'cancel restores the same frame');
+  await touch('touchStart', [796, 228]);
+  await touch('touchMove', [690, 232]);
+  await touch('touchMove', [607, 246]);
+  await touch('touchEnd');
+  equal(await p.textContent('#count'), '1 / 3', 'touch drag docks');
+  await p.tap('#studio');
+  await touch('touchStart', [380, 196]);
+  await touch('touchMove', [167, 134]);
+  await touch('touchEnd');
+  equal(await p.inputValue('#layer'), '-1', 'lamp receives touch');
+  const moved = await p.locator('#screen').screenshot();
+  await p.tap('#undo');
+  yes(!moved.equals(await p.locator('#screen').screenshot()), 'lighting visibly changes');
+  await p.tap('#redo');
+  yes(moved.equals(await p.locator('#screen').screenshot()), 'light and grain reproduce exactly');
+  await p.tap('#motion');
+  const frame = await p.locator('#screen').screenshot();
+  await p.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
+      )
+  );
+  yes(!frame.equals(await p.locator('#screen').screenshot()), 'animation advances');
+  await session.detach();
+  await finish();
+  console.log('Passed touch drag, cancellation, re-lighting and animated rendering.');
+}
 async function blockedStorage(browser) {
   const { page: p, finish } = await fresh(browser, 768, 1024, packed, false);
   await p.click('#hint');
@@ -249,6 +294,7 @@ async function blockedStorage(browser) {
     await play(browser, 1440, 968, src);
     await play(browser, 390, 844, src);
     await play(browser, 320, 620, packed);
+    await touchAndLight(browser);
     await interactions(browser);
     await blockedStorage(browser);
     console.log(checks + ' assertions passed in Chromium ' + browser.version());
