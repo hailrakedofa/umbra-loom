@@ -1,0 +1,10 @@
+{
+  "name": "umbra-loom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "An offline pocket shadow theatre and print studio",
+  "scripts": {
+    "test": "node --test tests/loom.test.cjs"
+  }
+}
