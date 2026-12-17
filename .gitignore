@@ -1,4 +1,6 @@
 node_modules/
-dist/
+/dist/*
+!/dist/Umbra-Loom.html
+!/dist/Umbra-Loom.sha256
 .DS_Store
 Thumbs.db

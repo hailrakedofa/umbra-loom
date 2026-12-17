@@ -2,15 +2,17 @@
 
 A pocket shadow theatre. Bring a lantern koi to life, then take the whole cast into a print studio.
 
+**[Open Umbra-Loom.html on GitHub](dist/Umbra-Loom.html)** → **Download raw file** (↓) → open the saved HTML in your browser.
+
+One file contains all six puzzles and the studio. Play offline without a ZIP, installer or server.
+
 ![A red-tailed koi at sunset, a crane above a jade forest and a star-covered whale over cloud banks, rendered by Umbra Loom](docs/plates.webp)
 
 ## Play in under a minute
 
-1. [Download the source ZIP](https://github.com/hailrakedofa/umbra-loom/archive/refs/heads/main.zip) and **extract it**.
-2. Open **`index.html`** in a modern browser. Keep the `src` folder next to it.
-3. Drag the red tail toward the fish. The **dark shadow** should fit the dashed outline. Let go when the outline lights up. Or choose **Watch a move** for a rehearsal.
+Drag the red tail toward the fish. Fit its **dark shadow** into the dashed outline and release when the outline lights up. Choose **Watch a move** for a rehearsal. The first two plates only ask for placement. Later ones add 45° turns. Finish the last piece and the print starts moving.
 
-No install, server, sign-in or network needed to play. The first two plates only ask for placement. Later ones add 45° turns. Finish the last piece and the print starts moving.
+Seeing code instead of the theatre? The GitHub viewer and **Raw** show the source. Use **Download raw file**, then double-click the saved `.html` file. If you already have a source checkout, `index.html` still works with the `src` folder beside it.
 
 ## Two ways to play
 
@@ -45,24 +47,33 @@ The lamp sits at height 1 and the screen at 0. For a point `p` on glass lifted b
 * [Paper](src/paper.js) draws seeded landscapes and paper grain. [Theatre](src/theatre.js) projects the figures, articulates the cutouts and renders prints.
 * [App](src/app.js) connects input, the rehearsal, optional Web Audio, local storage and file export.
 
+## Check a portable copy
+
+Open **Help** and scroll to the end for the version and build ID. That short ID identifies the bundled sources. To check that your file exactly matches a particular revision, compare its full SHA-256 with [the checksum from the same revision](dist/Umbra-Loom.sha256). Only the HTML is needed to play.
+
+- Windows PowerShell: `(Get-FileHash .\Umbra-Loom.html -Algorithm SHA256).Hash`
+- macOS: `shasum -a 256 Umbra-Loom.html`
+- Linux: `sha256sum Umbra-Loom.html`
+
+Run the command in the download folder. Ignore differences in letter case. Before moving or replacing the file, save a JSON copy of any print you want to keep. Browser storage does not travel with the file.
+
 ## Build and verification
 
-Playing needs no build. To make a **single portable HTML** or run the engine tests, use Node.js 20 or later:
+For contributors, use Node.js 20 or later. Edit `index.html` and `src/`, not the generated files. [The packer](tools/pack.cjs) inlines the same styles and scripts in document order. It normalizes source line endings and embeds no timestamps.
 
 ```sh
 node tools/pack.cjs
-node --test tests/loom.test.cjs
+npm test
 ```
 
-Open `dist/Umbra-Loom.html` or copy just that file to a different machine.
+Commit `dist/Umbra-Loom.html` and `dist/Umbra-Loom.sha256` with the source change. `npm test` starts with `node tools/pack.cjs --check`, a read-only check that fails if either file is missing or stale.
 
-[The optional browser suite](tests/browser.cjs) runs without a web server. Install its test tools once, then run:
+[The optional browser suite](tests/browser.cjs) needs Playwright and Chromium. Install the test tools once, then run:
 
 ```sh
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
-node tools/pack.cjs
 node tests/browser.cjs
 ```
 
-You can set `CHROME_PATH` to a compatible Chromium binary instead of downloading one. The suite opens the normal and standalone files with networking disabled. It replays every plate, checks desktop drags and emulated touch, exercises keyboard and undo, and tests PNG export, JSON round-trips and storage denial. Touch emulation is not a physical-device test.
+Set `CHROME_PATH` to a compatible Chromium binary to skip the browser download. To test a copy saved from GitHub, pass its path to `node tests/browser.cjs` as the first argument. The suite compares its bytes to the tracked build, then tests it alone in a temporary folder with networking disabled. It also tests the source entry point. Checks cover all six plates, desktop drags, emulated touch, keyboard controls, undo, PNG export, JSON round-trips and blocked storage. Touch emulation is not a physical-device test.
