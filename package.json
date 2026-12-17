@@ -5,7 +5,7 @@
   "type": "commonjs",
   "description": "An offline pocket shadow theatre and print studio",
   "scripts": {
-    "test": "node --test tests/loom.test.cjs",
+    "test": "node tools/pack.cjs --check && node --test tests/loom.test.cjs tests/pack.test.cjs",
     "test:browser": "node tests/browser.cjs",
     "pack": "node tools/pack.cjs"
   }

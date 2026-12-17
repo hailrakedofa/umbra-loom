@@ -1,12 +1,14 @@
 // Optional real-browser regression run. No application test hooks or app server.
 const assert = require('node:assert/strict');
-const { readFile } = require('node:fs/promises');
+const { copyFile, mkdtemp, readFile, rmdir, unlink } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const L = require('../src/loom.js');
 const src = pathToFileURL(resolve(__dirname, '../index.html')).href;
-const packed = pathToFileURL(resolve(__dirname, '../dist/Umbra-Loom.html')).href;
+const artifact = resolve(__dirname, '../dist/Umbra-Loom.html');
+let packed;
 let checks = 0;
 function yes(value, label) {
   assert.ok(value, label);
@@ -27,12 +29,14 @@ async function fresh(browser, width, height, entry = src, storage = true) {
     offline: true,
   });
   const errors = [],
-    web = [];
+    external = [];
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) web.push(r.url());
+    if (/^https?:/.test(r.url()) || (entry === packed && r.url().startsWith('file:') && r.url() !== entry))
+      external.push(r.url());
   });
+  page.on('websocket', (socket) => external.push(socket.url()));
   if (!storage)
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
@@ -56,7 +60,7 @@ async function fresh(browser, width, height, entry = src, storage = true) {
   return {
     page,
     finish: async () => {
-      equal(web, [], 'no attempted online requests');
+      equal(external, [], 'no network requests or standalone sidecar files');
       equal(errors, [], 'no script errors');
       await page.close();
     },
@@ -79,6 +83,15 @@ async function drag(page, from, to, abort = false) {
 async function play(browser, width, height, entry) {
   const { page: p, finish } = await fresh(browser, width, height, entry);
   const touch = width < 600;
+  if (touch && entry === packed) {
+    await p.tap('#help');
+    const build = p.locator('#portable-build');
+    await build.scrollIntoViewIfNeeded();
+    yes(await build.isVisible(), 'build label reachable on a small screen');
+    yes(await p.locator('#manual').evaluate((d) => d.scrollWidth <= d.clientWidth), 'Help fits on mobile');
+    await p.tap('#close');
+    yes(!(await p.isVisible('#manual')), 'return from Help on mobile');
+  }
   for (const [id, board] of L.plates.entries()) {
     const thumb = p.locator('#gallery button').nth(id);
     if (touch) await thumb.tap();
@@ -128,11 +141,16 @@ async function png(p, selector) {
   equal([data.readUInt32BE(16), data.readUInt32BE(20)], [2880, 1800], '3x print');
   yes(data.length > 100000, 'textured export, not a blank image');
 }
-async function interactions(browser) {
-  const { page: p, finish } = await fresh(browser, 1280, 800);
+async function interactions(browser, entry) {
+  const { page: p, finish } = await fresh(browser, 1280, 800, entry);
   const key = (s) => p.keyboard.press(s);
   await p.click('#help');
   yes(await p.isVisible('#manual'), 'help opens');
+  if (entry === packed) {
+    const build = p.locator('#portable-build');
+    yes(await build.isVisible(), 'portable build label in Help');
+    yes((await build.textContent()).includes('v' + require('../package.json').version), 'package version');
+  }
   await key('Escape');
   yes(!(await p.isVisible('#manual')), 'help closes');
   await p.click('#sound');
@@ -286,20 +304,32 @@ async function blockedStorage(browser) {
   console.log('Passed isolated storage fallback.');
 }
 (async () => {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: process.env.CHROME_PATH || undefined,
-  });
+  // Put only the actual download in a clean directory, away from the source tree.
+  const input = process.argv[2] ? resolve(process.argv[2]) : artifact;
+  const dir = await mkdtemp(resolve(tmpdir(), 'umbra-loom-'));
+  const copy = resolve(dir, 'Umbra Loom (offline).html');
+  let browser;
   try {
+    await copyFile(input, copy);
+    yes((await readFile(copy)).equals(await readFile(artifact)), 'download matches tracked HTML');
+    packed = pathToFileURL(copy).href;
+    browser = await chromium.launch({
+      headless: true,
+      executablePath: process.env.CHROME_PATH || undefined,
+    });
     await play(browser, 1440, 968, src);
     await play(browser, 390, 844, src);
+    await play(browser, 1440, 968, packed);
     await play(browser, 320, 620, packed);
     await touchAndLight(browser);
-    await interactions(browser);
+    await interactions(browser, src);
+    await interactions(browser, packed);
     await blockedStorage(browser);
     console.log(checks + ' assertions passed in Chromium ' + browser.version());
   } finally {
-    await browser.close();
+    await browser?.close();
+    await unlink(copy).catch((e) => { if (e.code !== 'ENOENT') throw e; });
+    await rmdir(dir);
   }
 })().catch((e) => {
   console.error(e);
