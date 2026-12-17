@@ -1,0 +1,3082 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Umbra Loom · A pocket shadow theatre</title>
+    <meta
+      name="description"
+      content="Match light and shadow in six hand-drawn puzzles, then build a luminous print of your own."
+    />
+    <meta name="theme-color" content="#101f26" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect fill='%23132029' width='50' height='50' rx='12'/%3E%3Cpath fill='%23f2c582' d='M29 6a19 19 0 1 0 15 22A16 16 0 0 1 29 6M34 8l2 8 7 2-7 2-2 8-2-8-7-2 7-2Z'/%3E%3C/svg%3E"
+    />
+    <style>
+:root {
+  color-scheme: dark;
+  --paper: #f9f0dc;
+  --gold: #f0c586;
+  --dim: #b6c1c1;
+  --soft: #9eacae;
+  --rule: #ffffff24;
+  --dark: #12232b;
+  --darkest: #0b181f;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font:
+    16px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  background: #101e25;
+  color: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 34% 24%, #21404c70, transparent 56%),
+    linear-gradient(114deg, #10232c, #101e25 60%, #10212a);
+}
+.symbols {
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--gold);
+}
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 36px;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dim);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #e0a15333;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    border-color 0.16s,
+    opacity 0.16s;
+}
+button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+button:not(:disabled):hover {
+  background-color: #ffffff0d;
+  color: var(--paper);
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+button svg,
+.status svg,
+.finished svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mirror {
+  transform: scaleX(-1);
+}
+.row,
+.head,
+.utility,
+.wordmark,
+.under,
+.status,
+.finished {
+  display: flex;
+  align-items: center;
+}
+.space,
+.under {
+  justify-content: space-between;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+.frame {
+  width: min(89%, 1280px);
+  margin-inline: auto;
+}
+header {
+  border-bottom: 1px solid #ffffff16;
+}
+.head {
+  height: 84px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.wordmark {
+  color: var(--paper);
+  font: 30px/1 var(--serif);
+  letter-spacing: -1.05px;
+  white-space: nowrap;
+}
+.wordmark i {
+  margin-left: 5px;
+}
+.wordmark svg {
+  width: 39px;
+  height: 39px;
+  color: var(--gold);
+  margin-right: 12px;
+}
+nav {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #0b171eb3;
+  border: 1px solid var(--rule);
+  border-radius: 30px;
+}
+nav button {
+  min-height: 34px;
+  padding: 0 18px;
+  font-weight: 550;
+  border-radius: 22px;
+}
+nav button svg {
+  width: 17px;
+  height: 17px;
+}
+nav button[aria-pressed='true'],
+nav button[aria-pressed='true']:hover {
+  background: #f1d39e;
+  color: var(--darkest);
+}
+.utility {
+  gap: 10px;
+  justify-content: flex-end;
+}
+.utility button svg {
+  width: 20px;
+  height: 20px;
+}
+.utility #help {
+  padding-inline: 6px;
+}
+.utility #sound[aria-pressed='true'] {
+  color: var(--gold);
+}
+main {
+  padding-block: clamp(24px, 4vh, 45px) 34px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(294px, 24.2vw, 346px);
+  gap: clamp(30px, 4.1vw, 72px);
+  align-items: center;
+}
+.easel {
+  min-width: 0;
+}
+.bezel {
+  padding: 8px;
+  background: linear-gradient(148deg, #2f3b3d, #11212a 32%, #0e1c22 62%, #273231);
+  border: 1px solid #958367aa;
+  border-radius: 12px;
+  box-shadow:
+    0 16px 38px #0003,
+    inset 0 0 0 3px #102129,
+    inset 0 0 0 4px #e1ba7136;
+}
+.window {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 8/5;
+  border-radius: 4px;
+}
+#screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#screen:focus-visible {
+  outline-offset: 4px;
+}
+#screen.moving {
+  cursor: grabbing;
+}
+#screen.complete {
+  cursor: default;
+  touch-action: auto;
+}
+.corner {
+  --r: 17px;
+  position: absolute;
+  pointer-events: none;
+  width: var(--r);
+  height: var(--r);
+  opacity: 0.8;
+  border: solid #ffdb92;
+  border-width: 1px 0 0 1px;
+}
+.corner::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transform: rotate(45deg);
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: #ffdb92;
+}
+.tl {
+  top: 10px;
+  left: 10px;
+}
+.tr {
+  top: 10px;
+  right: 10px;
+  transform: rotate(90deg);
+}
+.bl {
+  bottom: 10px;
+  left: 10px;
+  transform: rotate(-90deg);
+}
+.br {
+  bottom: 10px;
+  right: 10px;
+  transform: rotate(180deg);
+}
+#note {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  text-align: center;
+  pointer-events: none;
+  border-radius: 100px;
+  padding: 7px 18px;
+  background: #0d1828e6;
+  color: #fff2cc;
+  font-size: 14px;
+  font-weight: 500;
+}
+.under {
+  gap: 14px;
+  margin: 8px 0 0 3px;
+}
+.status {
+  gap: 9px;
+  line-height: 1.3;
+  color: var(--dim);
+  font-size: 14px;
+}
+.status svg {
+  width: 17px;
+  height: 17px;
+  color: var(--gold);
+}
+.tools button {
+  min-width: 34px;
+}
+.tools span {
+  height: 16px;
+  width: 1px;
+  margin: 0 5px;
+  background: var(--rule);
+}
+.tools svg {
+  width: 17px;
+  height: 17px;
+}
+aside {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 0 32px;
+}
+.titleline {
+  justify-content: space-between;
+}
+.label {
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.arrows {
+  gap: 4px;
+}
+.arrows button {
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  min-width: 35px;
+  min-height: 35px;
+  padding: 4px;
+}
+h1 {
+  margin: 14px 0 12px;
+  font: normal clamp(38px, 3.75vw, 55px)/1.03 var(--serif);
+  letter-spacing: -0.035em;
+}
+p {
+  color: var(--dim);
+  line-height: 1.58;
+  font-size: 15px;
+}
+#objective {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+#solving,
+#solved {
+  border-top: 1px solid var(--rule);
+  margin-top: 26px;
+  padding-top: 23px;
+}
+.section-label,
+.palette-label,
+.sliders,
+.colors {
+  font-size: 14px;
+  color: var(--paper);
+  font-weight: 500;
+}
+#count,
+#layers,
+#rotation,
+output {
+  font: 13px/1.4 var(--mono);
+  color: var(--dim);
+}
+#pieces {
+  gap: 9px;
+  margin-block: 12px;
+}
+#pieces button {
+  min-width: 0;
+  max-width: 86px;
+  height: clamp(58px, 5.2vw, 72px);
+  flex: 1;
+  padding: 4px;
+  position: relative;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background-color: #1b2c33;
+}
+#pieces button[aria-pressed='true'] {
+  background-color: #f3b4661a;
+  border-color: var(--gold);
+}
+#pieces button:not(:disabled):hover {
+  border-color: var(--paper);
+}
+#pieces canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#pieces button:disabled {
+  opacity: 0.74;
+}
+#pieces button:disabled canvas {
+  opacity: 0.56;
+}
+#pieces button:disabled svg {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  bottom: 2px;
+  right: 3px;
+  color: var(--gold);
+}
+#piece-meta {
+  color: var(--dim);
+  font-size: 13px;
+}
+.actions {
+  gap: 10px;
+  margin-top: 23px;
+}
+.box {
+  border-radius: 7px;
+  min-height: 44px;
+  flex: 1;
+  font-weight: 550;
+  color: var(--paper);
+  background: #ffffff04;
+  border: 1px solid #ffffff37;
+}
+.box:hover:not(:disabled) {
+  border-color: #ffffff75;
+}
+.box[aria-pressed='true'] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.box.primary {
+  background: var(--gold);
+  color: var(--darkest);
+  width: 100%;
+  border-color: transparent;
+}
+.box.primary:hover:not(:disabled) {
+  background: #fad39d;
+  color: var(--darkest);
+}
+.instruction {
+  color: var(--gold);
+  margin-top: 8px;
+  margin-left: -8px;
+  font-size: 13px;
+}
+.instruction svg {
+  width: 15px;
+  height: 15px;
+}
+.finished {
+  gap: 8px;
+  color: var(--gold);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+#solved .actions {
+  margin-top: 12px;
+}
+#editing {
+  padding-bottom: 16px;
+}
+#editing .section-label {
+  margin: 11px 0 7px;
+}
+select {
+  width: 100%;
+  background: #142730;
+  border: 1px solid #ffffff37;
+  border-radius: 6px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.palette-label {
+  margin-top: 18px;
+}
+#sky-name {
+  color: var(--dim);
+  font-size: 13px;
+}
+#skies {
+  gap: 8px;
+  margin-top: 8px;
+}
+.colors button {
+  position: relative;
+  flex: 1;
+  min-height: 32px;
+  min-width: 0;
+  border-radius: 5px;
+  border: 1px solid #ffffff5c;
+}
+.colors button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+}
+.colors button:hover {
+  outline: 1px solid var(--paper);
+  outline-offset: 1px;
+}
+.sliders {
+  gap: 14px;
+  min-height: 34px;
+}
+.sliders label,
+#inks span {
+  width: 38px;
+}
+.sliders input {
+  flex: 1;
+  min-width: 50px;
+  margin: 0;
+  cursor: pointer;
+}
+.sliders output {
+  text-align: right;
+  width: 38px;
+}
+#actor-controls {
+  margin-block: 16px;
+}
+#inks {
+  margin: 8px 0 18px;
+  gap: 12px;
+}
+#inks button {
+  max-width: 34px;
+  min-height: 24px;
+}
+.edit-actions {
+  gap: 8px;
+}
+.edit-actions .box {
+  min-height: 38px;
+}
+#lamp-controls {
+  margin: 22px 0;
+}
+.collection {
+  border-top: 1px solid var(--rule);
+  padding-top: 22px;
+  margin-top: 22px;
+}
+h2 {
+  font: 25px/1.18 var(--serif);
+  letter-spacing: -0.5px;
+}
+#collection-count {
+  font-size: 13px;
+  color: var(--dim);
+}
+.gallery {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.gallery button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 9px;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  text-align: left;
+  min-width: 0;
+}
+.gallery button:hover:not(:disabled) {
+  background: none;
+}
+.thumb {
+  position: relative;
+  display: block;
+}
+.gallery canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8/5;
+  border-radius: 5px;
+  opacity: 0.79;
+  transition:
+    opacity 0.2s,
+    outline 0.2s;
+}
+.gallery button:hover canvas,
+.gallery button[aria-pressed='true'] canvas {
+  opacity: 1;
+}
+.gallery button[aria-pressed='true'] {
+  color: var(--gold);
+}
+.gallery button[aria-pressed='true'] canvas {
+  outline: 1.5px solid var(--gold);
+  outline-offset: 3px;
+}
+.thumb svg {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  background: #10232eee;
+  top: 7px;
+  right: 7px;
+  border-radius: 50%;
+  color: var(--gold);
+  stroke-width: 2.35;
+}
+.caption {
+  line-height: 1.35;
+}
+.caption i {
+  color: var(--soft);
+  margin-right: 7px;
+  font: normal 12px/1 var(--mono);
+}
+dialog {
+  width: min(510px, 92vw);
+  max-height: 85dvh;
+  padding: 23px 30px 30px;
+  border: 1px solid #97876c;
+  background: var(--dark);
+  color: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 20px 80px #0006;
+}
+dialog::backdrop {
+  background: #051015cb;
+}
+dialog h2 {
+  font-size: 35px;
+  margin: 8px 0 17px;
+}
+dialog p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+dialog strong {
+  color: var(--paper);
+  font-weight: 600;
+}
+dialog h3 {
+  font: 22px var(--serif);
+  margin-top: 20px;
+}
+dialog dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 15px;
+  font-size: 13px;
+  color: var(--dim);
+  margin-top: 17px;
+}
+kbd {
+  font: 11px var(--mono);
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid #ffffff35;
+  color: var(--paper);
+}
+.fine,
+#storage {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (min-width: 980px) and (max-height: 860px) {
+  .frame {
+    max-width: 1170px;
+  }
+  .head {
+    height: 70px;
+  }
+  main {
+    padding-top: 23px;
+  }
+  .collection {
+    margin-top: 13px;
+    padding-top: 14px;
+  }
+  .gallery {
+    margin-top: 12px;
+  }
+  .gallery canvas {
+    max-height: 101px;
+    object-fit: cover;
+  }
+}
+@media (max-width: 1140px) {
+  .frame {
+    width: 93%;
+  }
+  .work {
+    gap: 26px;
+    grid-template-columns: minmax(0, 1fr) 272px;
+  }
+  .caption i {
+    display: none;
+  }
+  aside {
+    padding-bottom: 20px;
+  }
+  .status {
+    font-size: 13px;
+  }
+  .box {
+    font-size: 13px;
+  }
+}
+@media (max-width: 930px) {
+  .head {
+    height: 70px;
+  }
+  .wordmark {
+    font-size: 25px;
+  }
+  .wordmark svg {
+    width: 34px;
+    height: 34px;
+    margin-right: 8px;
+  }
+  .work {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) 244px;
+    align-items: start;
+  }
+  #solving,
+  #solved {
+    margin-top: 15px;
+    padding-top: 14px;
+  }
+  #pieces {
+    gap: 6px;
+    margin-block: 8px;
+  }
+  #pieces button {
+    height: 51px;
+  }
+  h1 {
+    font-size: 36px;
+    margin-block: 10px;
+  }
+  p {
+    font-size: 14px;
+  }
+  .actions {
+    margin-top: 14px;
+  }
+  aside {
+    padding-bottom: 0;
+  }
+  .under {
+    gap: 6px;
+  }
+  .status {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .tools button {
+    min-width: 31px;
+    padding-inline: 5px;
+  }
+  .gallery {
+    gap: 13px;
+  }
+  .gallery button {
+    font-size: 13px;
+  }
+  #editing {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 760px) {
+  .frame {
+    width: min(92%, 580px);
+  }
+  .head {
+    height: auto;
+    grid-template-columns: 1fr auto;
+    padding: 12px 0;
+    row-gap: 10px;
+  }
+  nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  nav button {
+    flex: 1;
+    min-height: 34px;
+  }
+  .utility {
+    gap: 2px;
+  }
+  .wordmark {
+    font-size: 26px;
+  }
+  .work {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  main {
+    padding-top: 17px;
+  }
+  .bezel {
+    padding: 5px;
+    border-radius: 8px;
+  }
+  .under {
+    margin-top: 6px;
+  }
+  .tools button {
+    min-height: 36px;
+    width: 34px;
+  }
+  .tools span {
+    margin-inline: 1px;
+  }
+  .status {
+    max-width: 305px;
+  }
+  .status svg {
+    display: none;
+  }
+  aside {
+    position: relative;
+  }
+  .arrows {
+    gap: 9px;
+    position: absolute;
+    right: 0;
+    top: 5px;
+  }
+  .arrows button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  h1 {
+    font-size: 35px;
+    max-width: calc(100% - 94px);
+    margin: 5px 0 9px;
+  }
+  .label {
+    font-size: 11px;
+  }
+  #objective {
+    max-width: none;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #pieces button {
+    height: 57px;
+    max-width: none;
+  }
+  #note {
+    font-size: 12px;
+    padding: 6px 13px;
+  }
+  .instruction {
+    margin-top: 4px;
+  }
+  .collection {
+    margin-top: 12px;
+    padding-top: 16px;
+  }
+  .gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .caption {
+    font-size: 12px;
+  }
+  #editing .section-label {
+    margin-top: 4px;
+  }
+  .edit-actions .box {
+    min-height: 42px;
+  }
+  .colors button {
+    min-height: 35px;
+  }
+  #inks button {
+    max-width: 50px;
+    min-height: 30px;
+  }
+}
+@media (max-width: 380px) {
+  .utility #help span {
+    display: none;
+  }
+  nav button {
+    padding-inline: 8px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .tools button {
+    width: 32px;
+  }
+  .status {
+    font-size: 11px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  dialog dl {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  dialog dt {
+    margin-top: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+#solving .actions {
+  gap: 7px;
+}
+#solving .actions .box {
+  gap: 5px;
+  padding-inline: 4px;
+}
+#solving #hint {
+  flex: 1.35;
+}
+@media (max-width: 930px) {
+  #solving .actions .box {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  #solving .actions .box {
+    font-size: 14px;
+  }
+}
+/* Keep touch-up on the same button even over SVG paths and miniature canvases. */
+button * {
+  pointer-events: none;
+}
+</style>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M11 4 6 9H3v6h3l5 5ZM15 8q4 4 0 8M18 5q7 7 0 14" />
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5ZM16 9l6 6M22 9l-6 6" /></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.8M12 17h.01" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M3 10h11a6 6 0 0 1 0 12h-1M9 4l-6 6 6 6" transform="translate(0 -2)" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20.5 10a8.5 8.5 0 1 0-.7 6M15 10h6V4" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24">
+        <path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4M12 17v-6l2-2m-2 2-2-2" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h7v4M3 19l3-7h16l-3 7Z" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h13l5 5v13H3ZM8 3v6h8V3M7 21v-7h10v7" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+      </symbol>
+      <symbol id="i-art" viewBox="0 0 24 24">
+        <path d="M3 5h18v14H3ZM3 17l6-6 5 5 3-3 4 4" />
+        <circle cx="15" cy="9" r="1.2" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" /></symbol>
+      <symbol id="i-front" viewBox="0 0 24 24"><path d="M4 5h16M12 10v11m-5-6 5-5 5 5" /></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 6v12H2ZM16 6v12h6Z" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+      </symbol>
+      <symbol id="i-add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></symbol>
+      <symbol id="i-hand" viewBox="0 0 24 24">
+        <path
+          d="M8 13V4a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6q0 4-4 6H9q-3-2-6-9 0-3 3-1l2 3"
+        />
+      </symbol>
+    </svg>
+    <header>
+      <div class="frame head">
+        <div class="wordmark">
+          <svg viewBox="0 0 43 43" aria-hidden="true">
+            <circle cx="21.5" cy="21.5" r="19.5" fill="none" stroke="currentColor" />
+            <path
+              fill="currentColor"
+              d="M22 5A16.5 16.5 0 1 0 38 24Q26 33 16 24Q8 13 22 5ZM27 6Q27 15 37 17Q28 18 27 28Q25 19 17 17Q26 15 27 6Z"
+            />
+          </svg>
+          Umbra <i>Loom</i>
+        </div>
+        <nav aria-label="Mode">
+          <button id="theatre" aria-pressed="true">
+            <svg><use href="#i-sun" /></svg>Theatre
+          </button>
+          <button id="studio" aria-pressed="false">
+            <svg><use href="#i-art" /></svg>Print studio
+          </button>
+        </nav>
+        <div class="utility">
+          <button id="sound" aria-pressed="false" aria-label="Sound" title="Enable sound">
+            <svg><use href="#i-mute" /></svg>
+          </button>
+          <button id="help" aria-label="Help: how to play" title="How to play (?)">
+            <svg><use href="#i-help" /></svg><span>Help</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <noscript>Turn on JavaScript to light the theatre.</noscript>
+    <main class="frame">
+      <section class="work" aria-label="Theatre and controls">
+        <div class="easel">
+          <div class="bezel">
+            <div class="window">
+              <canvas
+                id="screen"
+                width="1440"
+                height="900"
+                tabindex="0"
+                role="application"
+                aria-label="Shadow theatre"
+                aria-describedby="message controls-note"
+              >
+                Use the piece controls to select, move and place a shadow.
+              </canvas>
+              <div class="corner tl"></div>
+              <div class="corner tr"></div>
+              <div class="corner bl"></div>
+              <div class="corner br"></div>
+              <div id="note" hidden></div>
+            </div>
+          </div>
+          <div class="under">
+            <div class="status">
+              <svg aria-hidden="true"><use href="#i-hand" /></svg
+              ><span id="message">Drag a piece to move its shadow.</span>
+            </div>
+            <div class="row tools">
+              <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+                <svg><use href="#i-undo" /></svg>
+              </button>
+              <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+                <svg class="mirror"><use href="#i-undo" /></svg>
+              </button>
+              <span></span>
+              <button id="motion" title="Pause animation" aria-label="Pause animation">
+                <svg><use href="#i-pause" /></svg>
+              </button>
+              <button id="reset" title="Restart plate" aria-label="Restart plate">
+                <svg class="mirror"><use href="#i-rotate" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <aside id="puzzle">
+          <div class="row titleline">
+            <span class="label" id="number"></span>
+            <div class="row arrows">
+              <button id="prev" aria-label="Previous plate" title="Previous plate">
+                <svg><use href="#i-back" /></svg>
+              </button>
+              <button id="next" aria-label="Next plate" title="Next plate">
+                <svg><use href="#i-next" /></svg>
+              </button>
+            </div>
+          </div>
+          <h1 id="name"></h1>
+          <p id="objective"></p>
+          <div id="solving">
+            <div class="row space section-label"><span>Glass pieces</span><span id="count"></span></div>
+            <div id="pieces" class="row" aria-label="Choose a piece"></div>
+            <div id="piece-meta" class="row space">
+              <span id="selected"></span><span id="rotation"></span>
+            </div>
+            <div class="row actions">
+              <button class="box" id="turnleft" aria-label="Turn left 45°" title="Turn left (Shift+R)">
+                <svg class="mirror"><use href="#i-rotate" /></svg>45°
+              </button>
+              <button class="box" id="rotate" aria-label="Turn right 45°" title="Turn right (R)">
+                <svg><use href="#i-rotate" /></svg>45°
+              </button>
+              <button class="box" id="hint" aria-pressed="false" title="Show a hint (H)">
+                <svg><use href="#i-light" /></svg><span>Hint</span>
+              </button>
+            </div>
+            <button class="instruction" id="demo">
+              <svg><use href="#i-play" /></svg>Watch a move
+            </button>
+            <button class="instruction" id="assist" hidden>
+              <svg><use href="#i-check" /></svg>Place this piece for me
+            </button>
+          </div>
+          <div id="solved" hidden>
+            <div class="finished">
+              <svg><use href="#i-check" /></svg><span id="done-label"></span>
+            </div>
+            <button class="box primary" id="advance">
+              <span>Next plate</span><svg><use href="#i-arrow" /></svg>
+            </button>
+            <div class="row actions">
+              <button id="print" class="box">
+                <svg><use href="#i-download" /></svg>Save PNG
+              </button>
+              <button id="remix" class="box">
+                <svg><use href="#i-art" /></svg>Remix
+              </button>
+            </div>
+          </div>
+        </aside>
+        <aside id="editing" hidden>
+          <div class="row space titleline">
+            <span class="label">Print studio</span>
+            <div class="row">
+              <button id="save" aria-label="Save editable scene" title="Save editable scene (.json)">
+                <svg><use href="#i-save" /></svg>
+              </button>
+              <button id="open" aria-label="Open scene" title="Open scene (.json)">
+                <svg><use href="#i-open" /></svg>
+              </button>
+              <input id="file" type="file" accept=".json,application/json" hidden />
+            </div>
+          </div>
+          <div class="row space section-label"><label for="layer">Layer</label><span id="layers"></span></div>
+          <select id="layer"></select>
+          <div class="row space palette-label"><span>Light</span><span id="sky-name"></span></div>
+          <div class="row colors" id="skies" aria-label="Lighting palettes"></div>
+          <div id="actor-controls">
+            <div class="row space sliders">
+              <label for="scale">Size</label
+              ><input type="range" id="scale" min="20" max="180" step="1" /><output for="scale"></output>
+            </div>
+            <div class="row space sliders">
+              <label for="depth">Lift</label
+              ><input type="range" id="depth" min="0" max="32" step="1" /><output for="depth"></output>
+            </div>
+            <div class="row colors" id="inks" aria-label="Ink color"><span>Ink</span></div>
+            <div class="row edit-actions">
+              <button class="box" id="spin" title="Rotate clockwise (R)" aria-label="Rotate layer">
+                <svg><use href="#i-rotate" /></svg>
+              </button>
+              <button
+                class="box"
+                id="flip"
+                title="Flip horizontally"
+                aria-label="Flip layer"
+                aria-pressed="false"
+              >
+                <svg><use href="#i-flip" /></svg>
+              </button>
+              <button class="box" id="front" title="Bring to front" aria-label="Bring to front">
+                <svg><use href="#i-front" /></svg>
+              </button>
+              <button class="box" id="delete" title="Remove (Delete)" aria-label="Remove layer">
+                <svg><use href="#i-trash" /></svg>
+              </button>
+            </div>
+          </div>
+          <p id="lamp-controls" hidden>
+            Drag the small sun handle to change the light. Choose a figure below to add it to your print.
+          </p>
+          <button id="export" class="box primary">
+            <svg><use href="#i-download" /></svg>Export PNG
+          </button>
+        </aside>
+      </section>
+      <section class="collection" aria-labelledby="collection">
+        <div class="row space">
+          <h2 id="collection">The collection</h2>
+          <span id="collection-count"></span>
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+      <div class="sr" id="live" role="status" aria-live="polite"></div>
+      <p id="controls-note" class="sr">
+        Number keys select pieces. Arrow keys move. R rotates. H shows a hint. Question mark opens help.
+      </p>
+      <p id="storage" hidden>
+        Local saves are unavailable. Keep this tab open or save an editable scene in Print studio.
+      </p>
+    </main>
+    <dialog id="manual" aria-labelledby="manual-title">
+      <div class="row space">
+        <span class="label">Field notes</span>
+        <button id="close" aria-label="Close help">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <h2 id="manual-title">Playing with light</h2>
+      <p>
+        Drag a colored glass piece. The lamp throws its dark shadow away from the sun. Fit the
+        <strong>shadow</strong> inside the dashed outline and release. A short sparkle means it has settled
+        into the print.
+      </p>
+      <p>
+        On later plates, turn the glass in 45° steps. Try <strong>Watch a move</strong> for a rehearsal that
+        never changes your progress. <strong>Hint</strong> shows the exact position and offers to place the
+        piece.
+      </p>
+      <h3>Without dragging</h3>
+      <p>
+        Select a piece, then tap its dotted target. In Print studio, select a layer and tap open space to move
+        it.
+      </p>
+      <dl>
+        <dt><kbd>1</kbd>–<kbd>5</kbd></dt>
+        <dd>Select a puzzle piece</dd>
+        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt>
+        <dd>Move · hold Shift for larger steps</dd>
+        <dt><kbd>R</kbd> <kbd>Shift R</kbd></dt>
+        <dd>Rotate right or left</dd>
+        <dt><kbd>H</kbd></dt>
+        <dd>Toggle hint</dd>
+        <dt><kbd>Ctrl Z</kbd> <kbd>Ctrl Shift Z</kbd></dt>
+        <dd>Undo and redo · ⌘ on Mac</dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd>Cancel drag, preview or hint</dd>
+      </dl>
+      <h3>Print studio</h3>
+      <p>
+        Choose a miniature to add a figure, drag the sun handle to cast shadows, or adjust
+        <strong>Lift</strong> to pull a cutout away from the screen. The disk saves editable scenes and the
+        folder opens them. PNG prints have no guides.
+      </p>
+      <p class="fine">
+        Your work stays in this browser where local storage is available. Sound is optional. Nothing is
+        uploaded.
+      </p>
+      <p class="fine" id="portable-build">Portable v1.0.0 · build d35d985d0fe8</p>
+    </dialog>
+    <script>
+/* Paths are hand-drawn in a 960 × 600 theatre. Each shape uses its own local origin.
+ * "at" is the center of the projection; "from" is a glass position and an eighth-turn.
+ * Gold lines and solid inlays are clipped to the shape by the paint pass. */
+(function (root, make) {
+  const plates = make();
+  if (typeof module === 'object') module.exports = plates;
+  else root.Plates = plates;
+})(globalThis, () => {
+  'use strict';
+  const cut = (name, at, size, outline, engraving, inlay, from, motion = [], tone = 0) =>
+    ({ name, at, size, outline, engraving, inlay, from, motion, tone });
+  return [
+    {
+      title: 'Lantern Koi', light: [380, 196], sky: 'Apricot',
+      colors: ['#ad4144', '#ff9a56', '#ffe39a', '#f89964', '#ce6052', '#84404a', '#412c43', '#172432'],
+      anchor: cut('Koi', [421, 260], [321, 156],
+        'M-161 -4Q-174 -14 -142 -33C-91 -84 13 -97 91 -46Q127 -23 163 -22L159 16Q131 13 102 32C40 83 -36 94 -115 48Q-157 25 -161 3L-151 0Z',
+        'M-93 -68Q-38 -12 -91 64Q-52 36 -54 -2Q-54 -34 -89 -68M-136 -33Q-122 -58 -95 -50M-157 8Q-147 23 -117 20M-120 -20a13 13 0 1 0 26 0a13 13 0 1 0 -26 0M-31 -51Q13 -61 70 -37M-69 32Q12 58 101 15M-37 46Q-14 56 11 54M-22 0Q27 -10 106 2',
+        'M-114 -20a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M-90 -53L-85 -42L-81 -48ZM-158 10Q-142 28 -121 20L-133 30L-158 23Z'),
+      pieces: [
+        cut('Silk tail', [650, 256], [196, 213],
+          'M-94 -20C-34 -8 -44 -100 88 -107C37 -80 78 -42 16 -6Q96 3 100 104C50 74 0 111 -46 44Q-66 15 -92 20Z',
+          'M-81 0Q-49 -7 -14 -47Q15 -80 69 -99M-61 -1Q29 -31 56 -88M-44 -2Q9 -18 30 -36M-72 6Q-26 17 12 52Q67 72 89 93M-61 7Q42 17 84 73M-25 21Q22 31 58 61',
+          'M-4 -66Q36 -105 94 -106L75 -93Q15 -83 -4 -66M3 58Q94 78 100 110L40 94Z',
+          [796, 228, 0], ['swish', -80, 0, .22], 1),
+        cut('Dorsal fin', [459, 176], [190, 92],
+          'M-95 22Q-63 -53 12 -48L1 -32L50 -43L40 -25Q77 -29 96 3Q59 1 58 45Q-2 -7 -95 22Z',
+          'M-76 12L-30 -30L-52 10L-6 -34L-23 7L22 -24L11 14L47 -13L35 21L67 0L55 35',
+          'M-95 22Q-76 -35 6 -49L-6 -38Q-53 -20 -95 22Z',
+          [159, 129, 0], ['swish', -25, 24, .06], 2),
+        cut('Ribbon fin', [429, 358], [176, 90],
+          'M-87 -36Q-20 -16 35 -43Q26 -4 88 19L47 11L56 34L27 28L29 42Q-49 56 -87 -36Z',
+          'M-61 -24L-8 19M-43 -26Q-8 13 29 32M-19 -24Q6 9 46 19M8 -30Q21 -7 55 6',
+          'M-71 -12Q-41 46 31 43L22 30Q-24 35 -71 -12Z',
+          [205, 393, 0], ['swish', -42, -28, .14], 3)
+      ]
+    },
+    {
+      title: 'Paper Fleet', light: [610, 186], sky: 'Lagoon',
+      colors: ['#35687a', '#7cb8af', '#ffedbc', '#f5cb90', '#70978c', '#406973', '#224554', '#162c38'],
+      anchor: cut('Mast', [479, 251], [28, 314],
+        'M-4 -156H4L8 153H-8ZM-14 -143L0 -160L14 -143L0 -131Z','M-1 -142L0 148','M-4 -143L0 -149L4 -143L0 -138Z'),
+      pieces: [
+        cut('Keel', [485, 410], [419, 86],
+          'M-211 -42Q-68 -2 192 -43L213 -38L175 -13L124 39L-132 37Z',
+          'M-198 -29Q-25 6 178 -33M-184 -12Q-14 12 173 -15M-149 19L142 21M-51 9H56',
+          'M-148 -6L-129 -4L-127 5L-145 3ZM-110 -2L-90 -1L-88 8L-106 8ZM95 -7L114 -9L112 1L93 3ZM131 -11L150 -14L146 -4L128 -1Z',
+          [291, 478, 0], [], 2),
+        cut('Fore sail', [369, 252], [183, 235],
+          'M91 -118Q-57 0 -95 113Q-12 81 92 111Q49 -20 91 -118Z',
+          'M78 -93Q-45 21 -75 99Q-8 74 78 97Q43 2 78 -93ZM51 -56Q-14 41 -23 85M18 -18Q-33 48 -45 88M64 -67Q12 47 15 86M66 -53Q43 45 51 92',
+          'M-18 45L-5 60L-13 75L-28 64Z',
+          [144, 211, 0], ['breath', 86, 92, .05], 1),
+        cut('Main sail', [576, 257], [170, 236],
+          'M-84 -117Q25 -69 48 -26Q100 65 75 111Q-10 78 -85 114Z',
+          'M-72 -98Q57 -17 65 96Q0 71 -72 99ZM-66 -74Q-8 -16 0 83M-66 -41Q-38 17 -36 89M-68 -88Q34 -13 33 87',
+          'M10 -12L22 7L10 30L-5 7Z',
+          [797, 309, 0], ['breath', -82, 30, .05], 3),
+        cut('Pennant', [544, 107], [134, 52],
+          'M-66 -19Q-42 -31 -10 -13Q31 10 68 -13L49 13Q12 36 -17 18Q-36 6 -66 23Z',
+          'M-60 2Q-35 -11 -7 3Q27 20 54 3','M-45 3L-35 -6L-24 1L-34 10Z',
+          [741, 102, 0], ['swish', -61, 3, .1], 1)
+      ]
+    },
+    {
+      title: 'Moon Hare', light: [433, 201], sky: 'Iris',
+      colors: ['#403562', '#9a77a5', '#ffe4d1', '#f0a59d', '#925e86', '#604f78', '#413960', '#221d3b'],
+      anchor: cut('Hare', [490, 332], [270, 172],
+        'M-134 46Q-126 -71 -29 -85Q20 -92 60 -60Q99 -63 113 -32L137 40Q111 87 47 80L-120 77Z',
+        'M-91 64Q-117 -39 -35 -48Q15 -46 24 8Q31 35 -6 45M-94 54Q-111 -21 -51 -38M50 -45Q55 5 96 19M-45 20L-41 31L-30 35L-41 39L-45 52L-49 39L-60 35L-49 31Z',
+        'M-12 -65L-6 -43L18 -40L-6 -34L-12 -14L-17 -34L-40 -40L-17 -43ZM29 -22L32 -15L39 -12L32 -10L29 -1L26 -10L18 -12L26 -15Z'),
+      pieces: [
+        cut('Long ears', [477, 149], [181, 190],
+          'M52 94Q-93 27 -92 -60Q-24 -56 51 48Q-13 -74 19 -97Q83 -70 90 89Z',
+          'M53 78Q-10 2 -79 -51Q-46 16 53 78M73 64Q35 0 22 -84Q68 -30 73 64',
+          'M30 -33Q58 26 68 54Q39 17 30 -33ZM-48 -15L20 51Q-13 31 -48 -15Z',
+          [154, 163, 1], ['swish', 67, 79, .08], 3),
+        cut('Profile', [587, 247], [157, 129],
+          'M-75 27Q-53 -13 -53 -55Q17 -85 48 -21L81 9Q68 44 37 40Q6 49 0 65Q-52 57 -75 27Z',
+          'M-24 -33Q21 -55 40 -13M4 27Q13 39 52 32M10 -15a10 10 0 1 0 20 0a10 10 0 1 0 -20 0',
+          'M16 -15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M70 5L81 9L72 18L66 11Z',
+          [794, 157, -1], ['swish', -37, 37, .05], 1),
+        cut('Cloud tail', [340, 357], [104, 106],
+          'M-50 0Q-61 -26 -30 -37Q-14 -67 13 -44Q45 -48 46 -15Q63 7 43 27Q44 57 13 47Q-4 65 -26 42Q-54 37 -45 14Z',
+          'M15 26Q-13 40 -24 15Q-45 -14 -10 -26Q12 -31 17 -7Q22 10 7 14Q-5 16 -5 6',
+          'M-32 -20L-28 -31L-22 -18Z',
+          [213, 373, 0], ['breath', 48, 0, .08], 2),
+        cut('Slippers', [531, 411], [288, 60],
+          'M-144 -30Q-25 -8 30 3L51 3L56 -30H94Q90 2 105 1Q144 -3 145 28H-123Q-144 28 -144 -30Z',
+          'M-121 14H20M68 15H133M-88 -10Q-12 -11 0 12M106 0Q122 1 124 17','M-124 4L-81 -2L-83 3Z',
+          [745, 457, 0], [], 1)
+      ]
+    },
+    {
+      title: 'Wind Crane', light: [524, 181], sky: 'Celadon',
+      colors: ['#194851', '#65a19c', '#ffe8a8', '#f0b45f', '#8a9b74', '#38706d', '#235059', '#102e3e'],
+      anchor: cut('Breast', [461, 287], [245, 91],
+        'M-123 22Q-51 -56 43 -42Q87 -31 123 4Q41 69 -30 38Z',
+        'M-32 22Q25 23 85 3M4 30Q45 26 68 16M-98 20L-40 6','M55 -20L59 -11L70 -10L60 -6L57 5L52 -5L41 -6L51 -11Z'),
+      pieces: [
+        cut('Neck & beak', [641, 239], [247, 143],
+          'M-124 20C-37 57 -69 -75 12 -72Q43 -75 58 -45L126 -31L48 -19Q26 -3 12 -19Q1 -26 -13 -1Q-58 95 -126 68Z',
+          'M-101 45Q-68 51 -40 -10Q-7 -85 41 -44M47 -33L113 -32M19 -41a7 7 0 1 0 14 0a7 7 0 1 0 -14 0',
+          'M-8 -66Q34 -84 56 -46Q21 -56 -8 -54ZM23 -41a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+          [782, 129, -1], ['swish', -102, 46, .03], 1),
+        cut('Far wing', [453, 185], [210, 214],
+          'M41 107Q66 -54 -102 -104L-78 -73L-106 -85L-70 -36L-99 -48Q-77 -12 -56 2L-80 -4Q-41 55 0 72L-45 97Z',
+          'M23 84Q18 -13 -80 -89M11 64Q-2 6 -74 -55M-2 41Q-34 12 -73 -18','M16 31L18 -9L28 12Z',
+          [399, 132, 2], ['wing', 39, 98, .4], 2),
+        cut('Near wing', [331, 196], [318, 196],
+          'M159 86C101 -57 -6 -48 -152 -97L-103 -56L-157 -71L-102 -24L-152 -40L-76 8L-114 4L-33 40L-66 44L41 64Q90 112 159 86Z',
+          'M134 80Q47 -2 -107 -68M107 80Q27 6 -121 -50M72 68Q22 17 -114 -16M32 58L-47 14M94 30L103 55L79 48L71 27L51 35L27 7',
+          'M99 52Q82 12 40 -4Q79 -1 127 59ZM44 25L-36 -7L36 15Z',
+          [194, 332, -1], ['wing', 150, 88, .54], 1),
+        cut('Streamers', [250, 349], [275, 99],
+          'M136 -43Q66 7 -62 15L-126 47L-108 22L-134 20L-86 4Q37 -5 104 -51ZM124 -23Q49 27 -27 29L-72 51L-60 29L-85 23Q17 18 111 -33Z',
+          'M107 -32Q32 1 -91 13','M-62 14L-31 4L-38 10Z',
+          [612, 447, 1], [], 3)
+      ]
+    },
+    {
+      title: 'Ember Moth', light: [466, 241], sky: 'Vermilion',
+      colors: ['#742438', '#cd4850', '#ffda8a', '#f99751', '#bb5147', '#6d3441', '#401f32', '#23182b'],
+      anchor: cut('Thorax', [480, 269], [53, 216],
+        'M0 -105Q30 -99 21 -67Q41 -37 11 65L0 112L-11 65Q-41 -37 -21 -67Q-30 -99 0 -105Z',
+        'M-15 -64Q0 -54 15 -64M-22 -24Q0 -10 22 -24M-18 2Q0 19 18 2M-14 28Q0 42 14 28M-9 53Q0 69 9 53',
+        'M0 -92L9 -77L0 -68L-9 -77ZM0 -53L5 -43L0 -32L-5 -43Z'),
+      pieces: [
+        ...[-1, 1].map(side => {
+          const wing = cut(side < 0 ? 'West wing' : 'East wing', [480 + side * 131, 190], [243, 183],
+            'M-116 49C-32 -70 55 -84 119 -92Q76 -39 104 2Q46 101 -105 88Z',
+            'M-101 59Q23 -12 102 -78Q44 -47 -78 59M-91 66Q32 70 92 3M-83 70L86 -20M30 -29a32 32 0 1 0 64 0a32 32 0 1 0 -64 0M-4 28Q8 -4 38 8Q24 44 -4 28Z',
+            'M42 -27Q56 -63 83 -34Q65 -3 42 -27ZM-11 -4L-24 28L-30 11ZM22 53Q79 23 89 8Q84 38 22 53Z',
+            [480 + side * 293, 135, side * 2], ['breath', -116, 58, .22], 1);
+          wing.mirror = side < 0; return wing;
+        }),
+        ...[-1, 1].map(side => {
+          const wing = cut(side < 0 ? 'West train' : 'East train', [480 + side * 101, 341], [183, 184],
+            'M-83 -83Q16 -66 70 -94Q107 -15 48 12L89 88L41 63Q9 74 -12 48Q-62 46 -83 -83Z',
+            'M-71 -72L55 53L22 -2Q-7 -64 -71 -72M-61 -37Q-6 37 22 44M11 -53a20 20 0 1 0 40 0a20 20 0 1 0 -40 0M7 15L9 31L26 34',
+            'M20 -53a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M-30 20Q20 46 35 58Q-7 51 -30 20Z',
+            [480 + side * 280, 398, -side], ['breath', -81, -73, .17], 3);
+          wing.mirror = side < 0; return wing;
+        }),
+        cut('Antennae', [480, 134], [140, 108],
+          'M-4 54Q-7 25 -47 -8Q-84 -59 -61 -53Q-12 -36 0 26Q12 -36 61 -53Q84 -59 47 -8Q7 25 4 54Z',
+          'M-4 25L-58 -45M4 25L58 -45','M-31 -25L-22 -7L-42 -35ZM31 -25L22 -7L42 -35Z',
+          [501, 467, 3], ['swish', 0, 47, .05], 2)
+      ]
+    },
+    {
+      title: 'Starwhale', light: [600, 203], sky: 'Midnight',
+      colors: ['#161a40', '#495789', '#ffeab7', '#c68b84', '#575a80', '#384260', '#272e51', '#121929'],
+      anchor: cut('Whale', [446, 266], [397, 185],
+        'M-199 -25Q-192 -107 -67 -91Q-1 -84 61 -48Q137 -4 197 -23L190 11Q156 36 105 48Q11 92 -99 89Q-184 80 -199 -25Z',
+        'M-195 -11Q-98 37 -22 -8M-187 3Q-121 55 -47 26M-179 20Q-133 62 -69 46M-166 38Q-132 70 -85 60M-56 -20a11 11 0 1 0 22 0a11 11 0 1 0 -22 0M-99 -50L-62 -62L-22 -51L41 -24L71 -27L113 -1',
+        'M-50 -20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M-104 -49L-100 -56L-95 -49L-100 -42ZM-69 -61L-62 -69L-55 -62L-62 -55ZM39 -33L45 -25L54 -23L44 -19L41 -12L38 -21L29 -23L37 -27Z'),
+      pieces: [
+        cut('Whaletail', [687, 183], [209, 185],
+          'M-75 64Q-14 19 -73 -9Q-107 -34 -101 -90Q-29 -87 1 -23Q24 -67 105 -65Q87 -1 35 10Q17 78 -61 94Z',
+          'M-64 78Q5 39 -15 -8Q-31 -55 -89 -79M-81 -57Q-14 -4 -8 18M-36 72Q12 42 13 1Q33 -38 93 -59M26 -4L83 -45',
+          'M-57 -44L-71 -66L-38 -38ZM46 -24L72 -39L55 -20Z',
+          [804, 399, 2], ['swish', -61, 79, .17], 3),
+        cut('Pectoral fin', [493, 354], [195, 150],
+          'M-96 -63C-66 -11 -23 82 98 73Q81 43 8 3Q7 -42 -96 -63Z',
+          'M-79 -48Q-61 -13 10 20L81 65Q-14 43 -79 -48M-37 -19Q-16 -23 11 3',
+          'M33 55L76 62L89 72L58 66Z',
+          [159, 319, -2], ['swish', -85, -53, .17], 1),
+        cut('Spout', [365, 122], [160, 134],
+          'M-7 64Q-9 9 -76 -3Q-80 -54 -33 -49Q-5 -53 1 -7Q27 -79 63 -57Q89 -43 72 -11Q11 -7 7 64Z',
+          'M-3 45Q-9 -9 -61 -30M3 38Q20 -28 70 -42M-49 -37L-25 -20',
+          'M-65 -16L-55 -26L-41 -12ZM34 -41L57 -49L39 -31Z',
+          [201, 122, -1], ['breath', 0, 58, .14], 2),
+        cut('Comet', [525, 133], [103, 107],
+          'M0 -54Q9 -8 50 0Q8 10 0 53Q-7 9 -50 0Q-7 -8 0 -54Z',
+          'M0 -32L14 0L0 32L-14 0Z','M0 -16L7 0L0 16L-7 0Z',
+          [755, 128, 1], ['pulse', 0, 0, .16], 1),
+        cut('Satellite', [245, 162], [80, 92],
+          'M26 -46A45 45 0 1 0 37 32Q-28 13 26 -46Z',
+          'M3 -32Q-49 12 14 34','M-16 -13L-10 -5L-16 3L-22 -5Z',
+          [415, 462, 3], ['swish', 0, 0, .12], 3)
+      ]
+    }
+  ];
+});
+</script>
+    <script>
+/* Browser and Node share the same deterministic rules. No DOM or clock here. */
+(function (root, make) {
+  if (typeof module === 'object') module.exports = make(require('./plates.js'));
+  else root.Loom = make(root.Plates);
+})(globalThis, plates => {
+  'use strict';
+  const W = 960, H = 600, DEPTH = .16, LIMIT = 12;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const degrees = n => ((n % 8) + 8) % 8;
+  const angle = turns => turns * Math.PI / 4;
+  const point = (x, y, margin = 20) => [clamp(x, margin, W - margin), clamp(y, margin, H - margin)];
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const inRange = (n, a, b) => Number.isFinite(n) && n >= a && n <= b;
+  const integer = (n, a, b) => Number.isInteger(n) && inRange(n, a, b);
+  const pair = p => Array.isArray(p) && p.length === 2 && inRange(p[0], 0, W) && inRange(p[1], 0, H);
+  const plateIndex = index => integer(index, 0, plates.length - 1);
+
+  // Lamp at z=1, screen at z=0. A point on the glass lies d units above the screen.
+  function project([x, y], [lx, ly], d = DEPTH) {
+    if (!inRange(d, 0, .75)) throw new RangeError('Glass must stay below the lamp.');
+    return [lx + (x - lx) / (1 - d), ly + (y - ly) / (1 - d)];
+  }
+  function unproject([x, y], [lx, ly], d = DEPTH) {
+    return [x + d * (lx - x), y + d * (ly - y)];
+  }
+  function constrain(piece, x, y, turn) {
+    // Keep handles inside the frame, even when the user rotates along the edge.
+    const c = Math.abs(Math.cos(angle(turn))), s = Math.abs(Math.sin(angle(turn)));
+    const [w, h] = piece.size, k = (1 - DEPTH) * .46;
+    const mx = (c * w + s * h) * k + 8, my = (s * w + c * h) * k + 8;
+    return [clamp(x, mx, W - mx), clamp(y, my, H - my)];
+  }
+  function puzzle(id) {
+    return { id, pieces: plates[id].pieces.map(piece => {
+      const [x, y, raw] = piece.from, turn = degrees(raw);
+      return { xy: constrain(piece, x, y, turn), turn, fixed: false, guided: false };
+    }) };
+  }
+  function readPuzzle(obj, id) {
+    const clean = puzzle(id), plate = plates[id];
+    if (!obj || obj.id !== id || !Array.isArray(obj.pieces) ||
+        clean.pieces.length !== obj.pieces.length) return clean;
+    for (const [i, raw] of obj.pieces.entries()) {
+      const piece = plate.pieces[i];
+      if (!raw || !pair(raw.xy) || !integer(raw.turn, 0, 7) || typeof raw.fixed !== 'boolean' ||
+          typeof raw.guided !== 'boolean') return puzzle(id);
+      clean.pieces[i] = raw.fixed ?
+        { xy: unproject(piece.at, plate.light), turn: 0, fixed: true, guided: raw.guided } :
+        { xy: constrain(piece, ...raw.xy, raw.turn), turn: raw.turn, fixed: false, guided: false };
+    }
+    return clean;
+  }
+  const solved = p => p.pieces.every(a => a.fixed);
+  function nearest(p, i) {
+    const { light, pieces } = plates[p.id], piece = pieces[i], state = p.pieces[i];
+    const cast = project(state.xy, light), at = piece.at;
+    const gap = Math.hypot(cast[0] - at[0], cast[1] - at[1]);
+    const near = gap <= clamp(Math.min(...piece.size) * .31, 30, 48);
+    const step = piece.name === 'Comet' ? 2 : 8;
+    const rem = state.turn % step;
+    const correction = rem > step / 2 ? step - rem : -rem;
+    return { cast, gap, near, correction, ready: near && correction === 0 };
+  }
+  function move(p, i, x, y, delta = 0) {
+    const a = p.pieces[i];
+    if (!a || a.fixed || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isInteger(delta)) return;
+    a.turn = degrees(a.turn + delta);
+    a.xy = constrain(plates[p.id].pieces[i], x, y, a.turn);
+  }
+  function dock(p, i, guide = false) {
+    const a = p.pieces[i], plate = plates[p.id];
+    if (!a || a.fixed || (!guide && !nearest(p, i).ready)) return false;
+    a.xy = unproject(plate.pieces[i].at, plate.light);
+    a.turn = 0; a.fixed = true; a.guided = guide;
+    return true;
+  }
+
+  // Studio recipes are inert values, never serialized paths, HTML or executable state.
+  const figure = (id, xy = [480, 270], scale = .8) =>
+    ({ id, xy, scale, turn: 0, ink: 0, flip: false, depth: .09 });
+  function studio(id = 0) {
+    return { schema: 'umbra-loom/1', sky: id, light: [...plates[id].light],
+      actors: [figure(id, [480, 263], 1)] };
+  }
+  function add(scene, id) {
+    if (!plateIndex(id) || scene.actors.length >= LIMIT) return false;
+    const n = scene.actors.length;
+    const xy = [[480, 270], [680, 169], [254, 343], [351, 138], [697, 391]][n % 5];
+    scene.actors.push(figure(id, [...xy], n === 0 ? .9 : .5));
+    return true;
+  }
+  function readStudio(obj) {
+    if (!obj || obj.schema !== 'umbra-loom/1' || !plateIndex(obj.sky) || !pair(obj.light) ||
+        !Array.isArray(obj.actors) || obj.actors.length > LIMIT) return null;
+    const actors = [];
+    for (const a of obj.actors) {
+      if (!a || !plateIndex(a.id) || !pair(a.xy) || !inRange(a.scale, .2, 1.8) ||
+          !integer(a.turn, 0, 7) || !integer(a.ink, 0, 3) || typeof a.flip !== 'boolean' ||
+          !inRange(a.depth, 0, .32)) return null;
+      actors.push({ id:a.id, xy:[...a.xy], scale:a.scale, turn:a.turn, ink:a.ink, flip:a.flip, depth:a.depth });
+    }
+    return { schema: 'umbra-loom/1', sky: obj.sky, light: [...obj.light], actors };
+  }
+  function history(limit = 60) {
+    const previous = []; let next = [];
+    const step = (from, to, state) => {
+      if (from.length === 0) return state;
+      to.push(copy(state));
+      return from.pop();
+    };
+    return {
+      push(before, after) {
+        if (JSON.stringify(before) === JSON.stringify(after)) return;
+        previous.push(copy(before));
+        if (previous.length > limit) previous.shift();
+        next = [];
+      },
+      undo(state) { return step(previous, next, state); },
+      redo(state) { return step(next, previous, state); },
+      get back() { return previous.length > 0; },
+      get forward() { return next.length > 0; }
+    };
+  }
+  return { W, H, DEPTH, LIMIT, plates, point, clamp, copy, degrees, angle, project, unproject,
+    constrain, puzzle, readPuzzle, solved, nearest, move, dock, figure, studio, add, readStudio, history };
+});
+</script>
+    <script>
+/* The screen is painted at its destination resolution. A seeded landscape can be
+ * rebuilt for a different lamp position without changing a single pine needle. */
+window.Paper = (() => {
+  'use strict';
+  const { W, H, plates } = Loom, turn = Math.PI * 2;
+  function random(seed) {
+    return () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296);
+  }
+  function tint(c, alpha) {
+    return c + Math.round(Math.min(1, Math.max(0, alpha)) * 255).toString(16).padStart(2, '0');
+  }
+  function line(c, points, color, width = 1, closed = false) {
+    c.beginPath(); c.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) c.lineTo(...points[i]);
+    if (closed) { c.closePath(); c.fillStyle = color; c.fill(); }
+    else { c.strokeStyle = color; c.lineWidth = width; c.stroke(); }
+  }
+  const poly = (c, pts, color) => line(c, pts, color, 0, true);
+  function oval(c, x, y, rx, ry, color, r = 0) {
+    c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, r, 0, turn); c.fill();
+  }
+  function star(c, x, y, r, color) {
+    poly(c, [[x-r*.72,y], [x-r*.12,y-r*.12], [x,y-r], [x+r*.12,y-r*.12],
+      [x+r*.72,y], [x+r*.12,y+r*.12], [x,y+r], [x-r*.12,y+r*.12]], color);
+  }
+  function ring(c, x, y, r, color, width = 1) {
+    c.beginPath(); c.arc(x, y, r, 0, turn);
+    c.strokeStyle = color; c.lineWidth = width; c.stroke();
+  }
+  function fade(c, y, h, colors) {
+    const g = c.createLinearGradient(0, y, 0, y+h);
+    colors.forEach((color, i) => g.addColorStop(i/(colors.length-1), color));
+    return g;
+  }
+  function sky(c, id, colors, [x, y]) {
+    const [dusk, sun, light, horizon] = colors, rng = random(301 + id);
+    c.fillStyle = fade(c, 0, 470, [dusk, sun, horizon, light]); c.fillRect(0,0,W,H);
+    for (let i=0; i<(id === 5 ? 485 : 138); i++) {
+      const a = W*rng(), b = 411*rng(), s = rng();
+      if (s>.95) star(c,a,b,2+4*rng(),tint(light,.86));
+      else oval(c,a,b,.28+s,.28+s,tint(light,.15+.72*rng()));
+    }
+    const r = [158,127,151,113,176,111][id];
+    const halo = c.createRadialGradient(x, y, r*.6, x, y, r*2.34);
+    halo.addColorStop(0, tint(light, .55)); halo.addColorStop(.57,tint(horizon,.15));
+    halo.addColorStop(1, tint(sun,0));
+    c.fillStyle=halo; c.fillRect(0,0,W,H);
+    for (const [delta, alpha] of [[10,.66],[15,.38],[40,.28],[86,.18]])
+      ring(c, x, y, r+delta, tint(light,alpha), .85);
+    if (id === 5 || id === 4) {
+      for (let i=0;i<48;i++) {
+        const a = turn*i/48, len = r + (i%6 ? 23 : 35);
+        line(c,[[x+(r+15)*Math.cos(a),y+(r+15)*Math.sin(a)], [x+len*Math.cos(a),y+len*Math.sin(a)]], tint(light,.56),1);
+      }
+    }
+    const disk = fade(c, y-r, 2*r, ['#fff7d9',light,tint(light,.53)]);
+    oval(c,x,y,r,r,disk); ring(c,x,y,r,tint('#fff8ce',.6),1.4);
+    c.save(); c.beginPath(); c.arc(x,y,r,0,turn); c.clip();
+    for (let i=0;i<56;i++) {
+      const vy = y+r*(rng()*1.55-.44), vx = x+r*(rng()*2-1);
+      line(c,[[vx,vy],[vx+r*rng(),vy]], tint(horizon,.13), rng()*2);
+    }
+    c.restore();
+    // Tapered bands of cloud with a separate highlight under the crest.
+    for (let i=0;i<24;i++) {
+      const a = rng()*1020-90, b = 42+rng()*290;
+      const k = .3+rng()*1.3;
+      c.save(); c.translate(a,b); c.scale(k,k*.77);
+      c.globalAlpha = .11+.16*rng();
+      c.fillStyle = light;
+      c.fill(new Path2D('M-116 4Q-32 1 -31 -4Q-13 -7 -5 -4Q0 -10 25 -10L68 -9Q85 -4 48 -3Q34 -2 35 0L113 4L56 6H-60Z'));
+      line(c,[[-100,10], [51,10]],light,.9); c.restore();
+    }
+    for (let flock=0;flock<2;flock++) {
+      const start = flock===0 ? 235 : 702;
+      for (let i=0; i<5;i++) {
+        const bx=start+29*i, by=108+flock*19+Math.sin(i+id)*14+15*rng(), s=.38+.65*rng();
+        c.save(); c.translate(bx,by); c.rotate((rng()-.44)*.62); c.scale(s,s);
+        c.fillStyle = tint(colors[6], .64);
+        c.fill(new Path2D('M-12 -5Q-6 -6 0 0Q5 -6 14 -4Q6 -3 0 4Q-3 -1 -12 -5Z'));
+        c.restore();
+      }
+    }
+  }
+  function pine(c, x, y, h, color, rng) {
+    const w = h * (.13 + .065*rng());
+    c.save(); c.translate(x,y); c.rotate((rng()-.5)*.16);
+    c.fillStyle = color; c.fillRect(-w*.06,-h,w*.12,h+1);
+    for (let i=0; i<7; i++) {
+      const b = (i+1)/7, r = w*b, a = -h+h*b*.72;
+      for (const s of [-1,1]) {
+        const e = r*s*(.68+.5*rng());
+        poly(c, [[0,a-h*.2],[e*.7,a],[e*.62,a],[e,a+h*.078],
+          [e*.43,a+h*.04],[e*.53,a+h*.077],[0,a+h*.05]], color);
+      }
+    }
+    c.restore();
+  }
+  function roof(c, y, width, color, trim) {
+    const w=width/2;
+    c.fillStyle=color;
+    c.beginPath(); c.moveTo(0,y-w*.45);
+    c.quadraticCurveTo(w*.76,y+5,w,y-5); c.lineTo(w*.82,y+4);
+    c.lineTo(-w*.83,y+4); c.lineTo(-w,y-5); c.quadraticCurveTo(-w*.75,y+5,0,y-w*.45);
+    c.fill(); line(c, [[-w*.8,y+3],[w*.8,y+3]], trim, 1.1);
+  }
+  function tower(c, x, y, k, id, color, light) {
+    c.save(); c.translate(x,y); c.scale(k,k);
+    c.fillStyle = color;
+    if (id === 1) {
+      poly(c,[[-16,2],[-9,-84],[9,-84],[16,2]],color);
+      c.fillStyle=light; c.fillRect(-7,-94,14,12);
+      for (const i of [-9,0,9]) { c.fillStyle=color; c.fillRect(i-1,-97,2,16); }
+      poly(c,[[-13,-95],[0,-105],[13,-95]],color); c.fillRect(-14,-85,28,5);
+      c.fillRect(-30,-19,21,18);
+      for (const v of [-53,-35,-18]) { c.fillStyle=light; c.fillRect(-2,v,3,6); }
+      poly(c,[[-7,-94],[-210,-120],[-210,-72],[-7,-86]],tint(light,.26));
+    } else if (id === 5) {
+      c.fillRect(-27,-39,54,41); oval(c,0,-39,27,27,color);
+      line(c,[[-35,-37],[34,-37]],color,5);
+      line(c,[[-4,-54],[-38,-90]],color,9);
+      line(c,[[-31,-78],[-46,-92]],color,12);
+      for (let i=-2; i<=2;i++) { c.fillStyle=light; c.fillRect(i*9-2,-28,4,10); }
+      line(c,[[-9,-61],[-1,-37]],tint(light,.63),1.3);
+    } else {
+      for (let n=0;n<4;n++) {
+        const w=44-n*7, h=-n*22;
+        c.fillStyle=color; c.fillRect(-w*.5,h-22,w,23);
+        for(let i=-1;i<=1;i++) { c.fillStyle=light; c.fillRect(i*w*.28-2,h-14,3.2,7); }
+        roof(c,h-20, w*2.16,color,tint(light,.48));
+      }
+      c.fillStyle=color; c.fillRect(-1,-132,2,52);
+      for(let i=0;i<4;i++) oval(c,0,-104-i*5,5-i,2,color);
+    }
+    c.restore();
+  }
+  function land(c,id,colors) {
+    const rng = random(933+id);
+    for (let layer=0;layer<3;layer++) {
+      const color = colors[layer+4], phase = 2.2*rng();
+      const height = x => {
+        const a = x/W, edges = Math.pow(Math.abs(a-.5)*2,1.9);
+        return 354 + layer*49 - edges*(109-layer*13)
+          + Math.sin(phase+x*.013)*23 + Math.sin(x*.037+id+layer)*12 + Math.sin(x*.09+phase)*3;
+      };
+      const points = [];
+      for(let x=-5;x<W+9;x+=4) points.push([x,height(x)+rng()*3]);
+      poly(c,[...points,[W+5,H],[-5,H]], color);
+      line(c,points,tint(colors[2],.25),1);
+      if (layer===0) {
+        for(let n=0;n<90;n++) {
+          const x=W*rng();
+          line(c,[[x,height(x)+6],[x-10,height(x)+16],[x-16,height(x)+18]],tint(colors[3],.21),rng()+.6);
+        }
+      }
+      if(layer===1) {
+        const x = [795,789,197,785,170,772][id];
+        tower(c,x,height(x)+6,.75+id*.049,id,colors[5], colors[2]);
+        for(let i=0;i<14;i++) {
+          const xx = x + (rng()-.5)*262, y=height(xx)+6;
+          const h=8+rng()*19, w=10+rng()*17;
+          c.fillStyle=color; c.fillRect(xx-w/2,y-h,w,h);
+          poly(c,[[xx-w*.73,y-h],[xx,y-h*1.44],[xx+w*.73,y-h]],color);
+          for(let j=-1;j<2;j++) if(rng()>.2) {
+            c.fillStyle=colors[2]; c.fillRect(xx+j*w*.28,y-h+3,2.1,3.8);
+          }
+        }
+      }
+      if (layer>0) for(let i=0;i<172;i++) {
+        const x=W*rng(), edge=Math.abs(x/W-.5)*2;
+        if(edge<.32 && rng()>.12) continue;
+        pine(c,x,height(x)+5,8+(10+51*edge*edge)*rng(),color,rng);
+      }
+    }
+  }
+  function lake(c,id,colors,[lx]) {
+    const ry=454, rng=random(42+id);
+    // Fold a faint, compressed reflection of the shore into the lake.
+    c.save(); c.fillStyle=fade(c,ry,H-ry,[colors[3],colors[5],colors[7]]);
+    c.fillRect(0,ry,W,H-ry);
+    c.beginPath(); c.rect(0,ry,W,H-ry); c.clip();
+    c.translate(0,ry); c.scale(1,-.56); c.globalAlpha=.42;
+    c.drawImage(c.canvas,0,0,c.canvas.width,c.canvas.height,0,-ry,W,H);
+    c.restore();
+    for(let i=0; i<505; i++) {
+      const y=ry+rng()*154, x= W*rng(), w = rng()*(12+(y-ry)*.53);
+      const lit = Math.abs(lx-x-w*.5)<25+(y-ry)*.67*rng();
+      const alpha = lit ? .5+.49*rng() : .09+.3*rng();
+      line(c, [[x,y],[x+w,y]], tint(lit ? colors[2] : rng()>.55 ? colors[6] : colors[3],alpha), .6+rng()*1.35);
+    }
+    for (let side=0;side<2;side++) {
+      c.save(); if (side) { c.translate(W,0); c.scale(-1,1); }
+      c.fillStyle=colors[7];
+      c.fill(new Path2D(side ? 'M0 495L91 513L109 534L203 561L284 565L377 600H0Z'
+        : 'M0 470L66 488L109 506L197 521L229 554L360 586L490 600H0Z'));
+      for(let i=0; i<75;i++) {
+        const x=247*rng(), y=485+x*.44+rng()*32, s=7+32*rng();
+        oval(c,x,y,s,s*.23,colors[7],rng()*.3);
+        if(i%3===0) line(c,[[x-s*.65,y-s*.14],[x+s*.21,y-s*.22]],tint(colors[3],.33),1);
+      }
+      for(let i=0;i<50;i++) {
+        const a=rng()*180, h=10+(1-a/180)*119*rng(), b=503+a*.49;
+        c.save(); c.translate(a,b); c.rotate(rng()*.94-.37);
+        poly(c,[[-1,0],[0,-h],[2,0]],colors[7]);
+        if(i%5===0) oval(c,0,-h,2.6,14,colors[7],.08);
+        c.restore();
+      }
+      c.restore();
+    }
+  }
+  function highland(c, id, colors) {
+    const rng = random(315+id), night=id===5;
+    // At altitude the lake becomes a layered bank of luminous cloud.
+    for(let i=0;i<4;i++) {
+      const y=430+i*49, top=night?colors[3+i]:colors[4+Math.min(i,3)];
+      const g=fade(c,y-40,120,[tint(top,.85),colors[Math.min(7,i+5)]]);
+      c.beginPath(); c.moveTo(-50,H);
+      let x=-52;
+      while(x<W+65) {
+        const w=65+92*rng(), base=y+Math.cos(i+x*.01)*21;
+        c.lineTo(x,base);
+        c.bezierCurveTo(x+w*.08,base-14, x+w*.45,base-52*rng()-14, x+w*.64,base-8);
+        c.quadraticCurveTo(x+w*.81,base-31*rng(),x+w,base+5); x+=w;
+      }
+      c.lineTo(W+20,H); c.closePath(); c.fillStyle=g; c.fill();
+      c.lineWidth=1.1; c.strokeStyle=tint(colors[2],.27); c.stroke();
+      for(let j=0;j<20;j++) {
+        const a=rng()*W, b=y+12+rng()*35;
+        line(c,[[a,b],[a+55*rng(),b]],tint(colors[2],.24),.7);
+      }
+    }
+    if(night) {
+      for (const [x,y] of [[138,515],[751,476],[820,547],[226,451],[342,530],[601,495],[515,544]]) {
+        star(c,x,y,3+7*rng(),tint(colors[2],.63));
+      }
+    }
+  }
+  function meadow(c, colors) {
+    const rng=random(159);
+    for(let i=0;i<3;i++) {
+      const points=[];
+      for(let x=0;x<=W;x+=4) {
+        const y=435+42*i + Math.sin(x*.009+i*.9)*9 - Math.pow((x-W*.5)/482,2)*(26+12*i);
+        points.push([x,y]);
+        const k=7+rng()*rng()*29;
+        line(c,[[x,y+3],[x-4,y-k]],colors[5+i],1+rng());
+        if(rng()>.78) {
+          const a=x-4, b=y-k;
+          oval(c,a,b,1+rng()*2,1+rng()*3,tint(colors[2],.65),.5);
+        }
+      }
+      poly(c,[...points,[W,H],[0,H]],colors[5+i]);
+    }
+    for(let i=0;i<135;i++) {
+      const x=W*rng(),y=530+rng()*60;
+      line(c,[[x,y],[x+2,y-6],[x+10,y-13]],tint(colors[2],.26),1);
+      if(i%8===0) star(c,x+10,y-13,4,tint(colors[2],.76));
+    }
+  }
+  function branch(c,x,y,scale,ink,flower,id) {
+    const rng=random(640+id);
+    c.save(); c.translate(x,y); c.scale(scale,Math.abs(scale));
+    c.fillStyle=ink; c.fill(new Path2D('M-6 -18Q32 4 104 13L173 6L229 16L185 14L142 21L96 27L61 23L81 60L120 92L72 70L49 40L33 32L-4 66Z'));
+    for (let i=0;i<16;i++) {
+      const x=i<8 ? rng()*193 : rng()*83, y=i<8 ? 18 : 38+x*.4;
+      const a=x+17+rng()*50,b=y-15+rng()*52;
+      line(c,[[x,y],[a,b]],ink,1.1+rng()*2);
+      for(let j=0;j<5;j++) {
+        const xx=a+rng()*25, yy=b+rng()*14-8;
+        c.save(); c.translate(xx,yy); c.rotate(rng()*2-1);
+        if ((id===0 || id===2 || id===4) && rng()>.56) {
+          const r=2.2+rng()*3;
+          for(let k=0;k<5;k++) {
+            c.rotate(turn/5); oval(c,0,r,r*.65,r,tint(flower,.87));
+          }
+          oval(c,0,0,r*.57,r*.57,ink);
+        } else {
+          c.scale(.47+rng()*.64,.43+rng()*.65); c.fillStyle=ink;
+          c.fill(new Path2D('M-7 -5Q-6 12 21 21Q14 -2 -7 -5Z'));
+        }
+        c.restore();
+      }
+    }
+    c.restore();
+  }
+  // Re-light the sky without painting thousands of static tree paths on every drag.
+  // The cache belongs to this specific output; switching palettes releases its old layer.
+  const terrain = new WeakMap();
+  function paint(c,id,light) {
+    const colors=plates[id].colors, ink=colors[7], {width,height}=c.canvas;
+    sky(c,id,colors,light);
+    let found=terrain.get(c.canvas);
+    if (!found || found.id!==id || found.image.width!==width || found.image.height!==height) {
+      const image=document.createElement('canvas');
+      image.width=width; image.height=height;
+      const plane=image.getContext('2d');
+      plane.scale(width/W,height/H);
+      land(plane,id,colors);
+      found={id,image};
+      terrain.set(c.canvas,found);
+    }
+    c.drawImage(found.image,0,0,W,H);
+    if (id===2) meadow(c,colors);
+    else if (id===3 || id===5) highland(c,id,colors);
+    else lake(c,id,colors,light);
+    if (id!==5 && id!==1) branch(c,0,-6,.91,ink,colors[2],id);
+    if (id===0 || id===4) branch(c,W,-9,-.63,ink,colors[3],id);
+    if (id===1 || id===4) {
+      for(const [x,y,k] of [[864,80,.84],[918,156,1.17],[55,100,.78]]) {
+        c.save(); c.translate(x,y); c.scale(k,k);
+        line(c,[[0,-211],[0,56]],ink,2);
+        oval(c,0,0,15,22,colors[2]); ring(c,0,0,15,tint(ink,.34),1);
+        c.fillStyle=ink; c.fillRect(-8,-23,16,5); c.fillRect(-8,18,16,6);
+        for(let i=-3;i<=3;i++) line(c,[[-13,i*5],[13,i*5]],tint(colors[4],.8),1);
+        c.restore();
+      }
+    }
+    const shade=c.createRadialGradient(W*.5,H*.44,185,W*.5,H*.44,606);
+    shade.addColorStop(0,tint(ink,0)); shade.addColorStop(1,tint(ink,.57));
+    c.fillStyle=shade; c.fillRect(0,0,W,H);
+  }
+  const grit = document.createElement('canvas');
+  grit.width=grit.height=272;
+  const gt=grit.getContext('2d'), data=gt.createImageData(grit.width, grit.height), rng=random(59);
+  for(let i=0;i<data.data.length;i+=4) {
+    const tone = rng()>.5 ? 255 : 0;
+    data.data.set([tone,tone,tone,7+rng()*23],i);
+  }
+  gt.putImageData(data,0,0);
+  function texture(c) {
+    c.save(); c.scale(.66,.66);
+    c.fillStyle=c.createPattern(grit,'repeat');
+    c.fillRect(0,0,W/.66,H/.66);
+    c.restore();
+  }
+  function glints(c,id,t,light) {
+    const rng=random(17+id);
+    for(let i=0;i<56;i++) {
+      const x = (rng()*W+Math.sin(t*.87+i)*11+W)%W;
+      const y = 496-(rng()*448+t*(2+3*rng()))%460;
+      const s = .48+.43*Math.sin(t*1.48+i);
+      if (i%7===0) star(c,x,y,3+4*s,tint('#fffbd0',s));
+      else oval(c,x,y,.5+1.35*rng(),.6+1.22*rng(),tint('#fffcd1',s*.83));
+    }
+    if (id===2 || id===3 || id===5) return;
+    for(let i=0;i<26;i++) {
+      const y=461+rng()*119, x=light[0]+rng()*(y-412)-(y-412)*.5;
+      const s=.5+.5*Math.sin(t*2.3+i);
+      line(c, [[x-12*s,y],[x+25*s,y]],tint('#ffebad',s*.8),1.2);
+    }
+  }
+  return { paint, texture, glints, star, tint, line, ring, oval, poly, fade, random };
+})();
+</script>
+    <script>
+/* Optical pass: lit screen, projected shadow, raised glass, then the brass guides. */
+window.Theatre = (() => {
+  'use strict';
+  const { W, H, DEPTH, plates, angle, project, unproject, nearest, solved } = Loom;
+  const { tint, line, oval, ring, star, fade } = Paper;
+  const inks = [
+    ['#172739', '#0d1926', '#f3bb67', '#fff1bc'],
+    ['#a13e31', '#5d1f32', '#ffbf67', '#ffefae'],
+    ['#a8632a', '#693529', '#ffe296', '#fff5cf'],
+    ['#187072', '#113a4b', '#85caba', '#f6ecb2']
+  ];
+  const paths = new Map();
+  const path = d => {
+    if (!paths.has(d)) paths.set(d, new Path2D(d));
+    return paths.get(d);
+  };
+  const corn = '#ffe6a2';
+  const scratch = document.createElement('canvas').getContext('2d');
+  const backgrounds = new WeakMap();
+  function screen(c, id, light) {
+    const { width, height } = c.canvas;
+    const key=[id, ...light, width, height].join(':');
+    let record = backgrounds.get(c.canvas);
+    if (!record || record.key !== key) {
+      const image = record?.image || document.createElement('canvas');
+      image.width=width; image.height=height;
+      const bg=image.getContext('2d');
+      bg.scale(width/W,height/H);
+      Paper.paint(bg,id,light); Paper.texture(bg);
+      record={ image, key }; backgrounds.set(c.canvas,record);
+    }
+    c.drawImage(record.image,0,0,W,H);
+  }
+
+  function etch(c, piece, pale, bright) {
+    c.save(); c.clip(path(piece.outline));
+    if (piece.name === 'Koi') {
+      for (let row=0;row<7;row++) for(let col=0;col<8;col++) {
+        const x=-45+col*24+(row%2)*12, y=-55+row*17;
+        c.beginPath(); c.arc(x,y,12,-1.14,1.16);
+        c.lineWidth=1.05; c.strokeStyle=tint(pale,.54); c.stroke();
+      }
+    }
+    if (piece.name==='Whale') {
+      const rng=Paper.random(77);
+      for (let i=0;i<46;i++) {
+        const x=-130+rng()*289, y=-73+rng()*107;
+        if (i%8) oval(c,x,y,1.1,1.1,pale);
+        else star(c,x,y,4.4,bright);
+      }
+    }
+    c.lineWidth=1.82; c.strokeStyle=tint(pale,.91); c.stroke(path(piece.engraving));
+    c.fillStyle=bright; c.fill(path(piece.inlay));
+    c.restore();
+  }
+  function ink(c,piece,tone,mode='print',selected=false) {
+    const [top,bottom,pale,bright]=inks[tone],p=path(piece.outline);
+    const h=piece.size[1], glass=mode==='glass';
+    if (mode==='shade') { c.fillStyle='#0f1429'; c.fill(p); return; }
+    c.lineJoin='round'; c.lineCap='round';
+    if (mode==='target' || mode==='dock') {
+      c.fillStyle=selected ? '#fff7ca4d' : '#261f4035';
+      if (mode==='dock') c.fillStyle='#ffdf6f90';
+      c.fill(p); c.lineWidth=4.7; c.strokeStyle='#34233880'; c.stroke(p);
+      c.lineWidth=selected?2.8:2; c.setLineDash(selected ? [8,5] : [5,6]);
+      c.strokeStyle=selected ? '#fffbd9' : '#fff0cdcf'; c.stroke(p); c.setLineDash([]);
+      return;
+    }
+    if (glass) {
+      if (selected) {
+        c.lineWidth=10; c.strokeStyle='#f9f3bd4a'; c.stroke(p);
+        c.lineWidth=5; c.strokeStyle='#fff7cd'; c.stroke(p);
+      }
+      c.fillStyle=fade(c,-h*.5,h,[tint(top,.86),tint(bottom,.93)]);
+    } else {
+      c.fillStyle=fade(c,-h*.5,h,[top,bottom]);
+    }
+    c.fill(p); c.lineWidth=glass ? 2.8 : 1.6;
+    c.strokeStyle=glass ? bright : tint(pale,.92); c.stroke(p);
+    if (glass) {
+      c.save(); c.clip(p); c.lineWidth=8; c.strokeStyle=tint(pale,.29); c.stroke(p);
+      c.rotate(.48); c.fillStyle='#fffde71b';
+      c.fillRect(-18,-320,25,640); c.fillRect(13,-320,7,640); c.restore();
+    }
+    etch(c,piece,pale,bright);
+  }
+  function shape(c,piece,xy,turn,scale,mode,tone,selected=false,t=0) {
+    c.save(); c.translate(...xy); c.rotate(angle(turn));
+    c.scale(scale*(piece.mirror?-1:1),scale);
+    if (t && piece.motion?.length) {
+      const [kind,x,y,factor]=piece.motion;
+      c.translate(x,y);
+      const beat = Math.sin(t * 2.5 + x*.011 + y*.005);
+      if (kind==='swish') c.rotate(beat * factor);
+      if (kind==='breath') c.scale(1-(beat*.5+.5)*factor,1);
+      if (kind==='pulse') c.scale(1+beat*factor,1+beat*factor);
+      if (kind==='wing') c.scale(1,1-(Math.sin(t*3)*.5+.5)*factor);
+      c.translate(-x,-y);
+    }
+    ink(c,piece,tone,mode,selected); c.restore();
+  }
+  function compose(c,id,head,pinned,t=0,mode='print') {
+    const p=plates[id], put=(a,i)=> {
+      if (i===-1 || !pinned || pinned[i]?.fixed) {
+        const tone = i===-1 ? head : (a.tone===1 && [0,1,4].includes(id) ? (head===1?2:1) : head);
+        shape(c,a,a.at,0,1,mode,tone,false,t);
+      }
+    };
+    p.pieces.forEach((a,i)=>{ if (i!==1 && !(id===2 && i===3)) put(a,i); });
+    put(p.anchor,-1);
+    put(p.pieces[1],1);
+    if (id===2) put(p.pieces[3],3);
+    if(mode==='shade')return;
+    const dark=inks[head][1], gold=inks[head][2];
+    if (id===0) {
+      const offset=t?Math.sin(t*3)*7:0;
+      c.beginPath(); c.moveTo(270,264); c.bezierCurveTo(222,248+offset,194,287,244,304+offset);
+      c.moveTo(270,268); c.bezierCurveTo(209,266-offset,217,326,265,324+offset);
+      c.lineWidth=2.7; c.strokeStyle=dark; c.stroke();
+      for(const [x,y,r] of [[205,222,11],[178,194,5],[213,164,8]]) {
+        const yy=y+(t?Math.sin(t+x)*6:0);
+        ring(c,x,yy,r,'#fdf6d9da',2.4); oval(c,x-r*.25,yy-r*.5,r*.2,r*.12,'#fffbce');
+      }
+      c.save(); c.translate(403,276); c.rotate(t ? Math.sin(t*2.3)*.12 : 0);
+      const smallFin=path('M-25 -10Q30 -35 73 26Q12 35 -25 -10Z');
+      c.fillStyle=inks[head][0]; c.fill(smallFin); c.lineWidth=1.65; c.strokeStyle=gold; c.stroke(smallFin);
+      line(c,[[-14,-7],[11,-2],[59,21]],gold,1.2);
+      line(c,[[4,4],[26,17],[47,21]],gold,1.2); c.restore();
+    }
+    if (id===1) {
+      for (const [i,end] of [[1,[272,370]],[2,[667,368]]])
+        if (!pinned || pinned[i].fixed) line(c,[[479,111],end],dark,2.3);
+      if(!pinned || pinned[0].fixed) {
+        line(c,[[291,370],[265,351]],dark,4);
+        line(c,[[647,378],[716,348]],dark,4);
+      }
+    }
+  }
+  function hero(c,id,t=0,mode='print') {
+    c.save();
+    if(t) {
+      c.translate(W/2 + Math.sin(t*.71)*(id===1?6:14), 260 + Math.sin(t*1.64)*6);
+      if(id!==2) c.rotate(Math.sin(t*1.17)*.032);
+      c.translate(-W/2,-260);
+    }
+    compose(c,id,0,null,t,mode); c.restore();
+  }
+  function actor(c,a,light,shadow,t) {
+    const xy=shadow ? project(a.xy,light,a.depth) : a.xy;
+    const scale=a.scale*(shadow ? 1/(1-a.depth) : 1);
+    c.save(); c.translate(...xy); c.rotate(angle(a.turn)); c.scale(a.flip?-scale:scale,scale);
+    c.translate(-W/2,-263);
+    compose(c,a.id,a.ink,null,t,shadow?'shade':'print');
+    c.restore();
+  }
+  function drawHint(c,p,i,t) {
+    const plate=plates[p.id], piece=plate.pieces[i], a=p.pieces[i];
+    const [x,y]=unproject(piece.at,plate.light);
+    line(c,[a.xy,[x,y]],'#2a1d3188',4);
+    c.setLineDash([6,9]); c.lineDashOffset=-t*19;
+    line(c,[a.xy,[x,y]],'#ffefaf',3); c.setLineDash([]); c.lineDashOffset=0;
+    c.save(); c.globalAlpha=.67;
+    shape(c,piece,[x,y],0,1-DEPTH,'glass',piece.tone,true); c.restore();
+    ring(c,x,y,14,'#fdf6bb',2);
+    star(c,x,y,10,'#fff5ce');
+  }
+  function marker(c,x,y,color) {
+    const size = 14;
+    ring(c,x,y,size+1,'#0c202f9c',3); ring(c,x,y,size,color,1.8);
+    for(let k=0;k<4;k++) {
+      const r=k*Math.PI/2;
+      line(c,[[x+19*Math.cos(r),y+19*Math.sin(r)], [x+26*Math.cos(r),y+26*Math.sin(r)]],color,2);
+    }
+  }
+  function puzzle(c,p,selected,t,hint,dragging) {
+    const { pieces }=plates[p.id];
+    if(solved(p)) { hero(c,p.id,t); return; }
+    const loose = p.pieces.map((_,i)=>i).filter(i=>!p.pieces[i].fixed);
+    const order = [...loose.filter(i=>i!==selected), ...loose.filter(i=>i===selected)];
+    for(const i of loose) {
+      const piece=pieces[i], focus=selected===i, {ready} = nearest(p,i);
+      shape(c,piece,piece.at,0,1,ready?'dock':'target',0,focus);
+    }
+    compose(c,p.id,0,p.pieces);
+    for(const i of order) {
+      const {cast,ready}=nearest(p,i), a=p.pieces[i];
+      c.save(); c.globalAlpha=ready?.83:i===selected?.54:.38;
+      shape(c,pieces[i],cast,a.turn,1,'shade',0);
+      c.restore();
+    }
+    for (const i of order) {
+      const piece=pieces[i], a=p.pieces[i];
+      shape(c,piece,a.xy,a.turn,1-DEPTH,'glass',piece.tone,i===selected);
+      if(i===selected && !dragging) {
+        const r=Math.min(piece.size[0],piece.size[1])*.22;
+        c.save(); c.translate(...a.xy); c.rotate(angle(a.turn));
+        const u=-Math.max(22,r), v=-Math.max(22,r*.77);
+        // Short engraving marks instead of a permanent drag handle in the artwork.
+        if (t && !hint) {
+          const alpha=Math.sin(t*3.5)*.45+.55;
+          star(c,u,v,4+7*alpha,tint('#ffffd2',alpha));
+        }
+        c.restore();
+      }
+    }
+    if(hint && selected>=0)drawHint(c,p,selected,t);
+  }
+  function studio(c,s,selected,clean,t) {
+    c.save(); c.globalAlpha=.28;
+    for (const a of s.actors) actor(c,a,s.light,true,t);
+    c.restore();
+    for (const a of s.actors) actor(c,a,s.light,false,t);
+    if(clean) return;
+    const a=s.actors[selected];
+    if(a) {
+      c.save(); c.translate(...a.xy); c.rotate(angle(a.turn)); c.scale(a.scale,a.scale);
+      const w=[277,238,208,282,259,272][a.id],h=[170,200,222,188,197,221][a.id];
+      for(const i of [-1,1])for(const j of [-1,1]) {
+        const pts=[[i*(w-21),j*h],[i*w,j*h],[i*w,j*(h-21)]];
+        line(c,pts,'#0d1c2e94',4/a.scale); line(c,pts,'#fff4cd',2/a.scale);
+      }
+      c.restore();
+    }
+    const [x,y]=s.light;
+    oval(c,x,y,16,16,'#2b202a88');
+    marker(c,x,y,selected===-1?'#ffffff':corn); oval(c,x,y,6,6,'#fff0ab');
+    ring(c,x,y,22,'#322634a8',1);
+  }
+  function render(canvas,options) {
+    const { p, s, selected=-1, hint=false, dragging=false, t=0, clean=false, flash }=options;
+    const id = s ? s.sky : p.id, light=s ? s.light : plates[id].light;
+    const c=canvas.getContext('2d');
+    c.save(); c.scale(canvas.width/W,canvas.height/H);
+    screen(c,id,light); Paper.glints(c,id,t,light);
+    if (s) studio(c,s,selected,clean,t); else puzzle(c,p,selected,t,hint,dragging);
+    if(flash && flash.age<1 && !clean) {
+      const rng=Paper.random(flash.seed), d=1-(1-flash.age)**3;
+      for(let j=0;j<(flash.last?86:26);j++) {
+        const a=rng()*Math.PI*2, r=(flash.last?380:128)*(.17+rng())*d;
+        star(c,flash.x+r*Math.cos(a),flash.y+r*Math.sin(a)+flash.age**2*40,
+          (3+rng()*8)*(1-flash.age),tint('#fffbba',1-flash.age));
+      }
+    }
+    c.restore();
+  }
+  function miniature(canvas, id, part=null, done=false) {
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,canvas.width,canvas.height);
+    if(part) {
+      const s=Math.min((canvas.width-15)/part.size[0],(canvas.height-15)/part.size[1]);
+      shape(c,part,[canvas.width/2,canvas.height/2],0,s,done?'print':'glass',done?0:part.tone);
+    } else {
+      c.save(); c.scale(canvas.width/W,canvas.height/H); screen(c,id,plates[id].light); hero(c,id); c.restore();
+    }
+  }
+  function contains(piece,x,y,pad) {
+    scratch.lineWidth=pad*2;
+    return scratch.isPointInPath(path(piece.outline),x,y) || (pad>0 && scratch.isPointInStroke(path(piece.outline),x,y));
+  }
+  function local(xy,at,turn,scale,flip) {
+    const a=angle(turn),dx=xy[0]-at[0],dy=xy[1]-at[1];
+    return [(dx*Math.cos(a)+dy*Math.sin(a))/(flip?-scale:scale), (-dx*Math.sin(a)+dy*Math.cos(a))/scale];
+  }
+  function pickPiece(p,xy,selected,pad=12) {
+    const plate=plates[p.id], priority=p.pieces.map((_,i)=>i).reverse().filter(i=>i!==selected);
+    if(selected>=0)priority.unshift(selected);
+    for(const margin of [0,pad])for(const i of priority) {
+      const a=p.pieces[i], piece=plate.pieces[i];
+      if(!a.fixed && contains(piece,...local(xy,a.xy,a.turn,1-DEPTH,piece.mirror),margin))return i;
+    }
+    return -1;
+  }
+  function onTarget(p,index,xy,pad=12) {
+    if (index<0)return false;
+    const piece=plates[p.id].pieces[index];
+    return contains(piece,...local(xy,piece.at,0,1,piece.mirror),pad) ||
+      Math.hypot(piece.at[0]-xy[0],piece.at[1]-xy[1])<24;
+  }
+  function pickActor(s,xy,pad=12) {
+    if(Math.hypot(xy[0]-s.light[0],xy[1]-s.light[1])<Math.max(27,pad))return -1;
+    for (const margin of [0,pad])for(let i=s.actors.length-1;i>=0;i--) {
+      const a=s.actors[i],p=plates[a.id], [x,y]=local(xy,a.xy,a.turn,a.scale,a.flip);
+      for(const piece of [p.anchor,...p.pieces]) {
+        const dx=(x+W/2-piece.at[0])*(piece.mirror?-1:1),dy=y+263-piece.at[1];
+        if(contains(piece,dx,dy,margin/a.scale))return i;
+      }
+    }
+    return -2;
+  }
+  return { render, miniature, pickPiece, pickActor, onTarget, inks };
+})();
+</script>
+    <script>
+(() => {
+  'use strict';
+  const { W, H, plates, copy, point, nearest, unproject, move, dock, solved, degrees } = Loom;
+  const $ = (id) => document.getElementById(id);
+  const screen = $('screen'),
+    storeKey = 'umbra-loom-v1';
+  const two = (n) => String(n).padStart(2, '0');
+  const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  const press = (button, value) => button.setAttribute('aria-pressed', String(value));
+  const toggleIcon = (button, name) => button.querySelector('use').setAttribute('href', '#i-' + name);
+  const text = (id, value) => {
+    if ($(id).textContent !== value) $(id).textContent = value;
+  };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(storeKey)) || {};
+  } catch {
+    $('storage').hidden = false;
+  }
+  const runs = plates.map((_, i) => Loom.readPuzzle(saved.runs?.[i], i));
+  const past = plates.map(() => Loom.history()),
+    studioPast = Loom.history();
+  let scene = Loom.readStudio(saved.scene) || Loom.studio(),
+    actor = scene.actors.length - 1;
+  let page = Number.isInteger(saved.page) && plates[saved.page] ? saved.page : 0;
+  let studio = saved.studio === true,
+    selected = firstFree(),
+    hint = false,
+    aim = -1;
+  let sound = saved.sound === true,
+    motion = !reducedMotion.matches && saved.motion !== false;
+  let drag = null,
+    lesson = null,
+    flash = null,
+    range = null,
+    audio = null,
+    noteTimer;
+  let dirty = true,
+    time = 0,
+    last = 0;
+  const puzzle = () => runs[page];
+  const state = () => (studio ? scene : puzzle());
+  const history = () => (studio ? studioPast : past[page]);
+  const skyNames = plates.map((p) => p.sky);
+  const messages = [
+    'Match the three shadows to give the koi its fins and tail.',
+    'Set the sails, raise the pennant and float the ship.',
+    'Turn the pieces to fit the hare beneath the moon.',
+    'Turn the long feathers and send the crane into the wind.',
+    'Match the four wings and the curve of the antennae.',
+    'Find the right turns for a whale sailing among the stars.',
+  ];
+  const after = [
+    'A flick of the tail. A new current in the evening light.',
+    'The tide is in. The little paper fleet is under sail.',
+    'A hare keeps watch over the last flowers of twilight.',
+    'A quiet pair of wings rides the bright edge of the cloud.',
+    'At dusk, the lanterns open and the moth unfolds its wings.',
+    'The sky becomes an ocean. Its last traveler is awake.',
+  ];
+  function save() {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify({ runs, scene, page, studio, motion, sound }));
+      $('storage').hidden = true;
+    } catch {
+      $('storage').hidden = false;
+    }
+  }
+  function firstFree() {
+    return runs[page].pieces.findIndex((a) => !a.fixed);
+  }
+  function announce(message) {
+    text('live', message);
+  }
+  function notice(message, duration = 2100) {
+    clearTimeout(noteTimer);
+    $('note').hidden = !message;
+    text('note', message);
+    if (message) {
+      announce(message);
+      if (duration)
+        noteTimer = setTimeout(() => {
+          $('note').hidden = true;
+        }, duration);
+    }
+  }
+
+  // No sound at boot. Synthesize a short bell only after an explicit gesture.
+  function chime(step = 0, finish = false) {
+    if (!sound) return;
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const notes = finish ? [0, 4, 7, 12, 16] : [[0, 3, 5, 7, 10, 12][step % 6]];
+      notes.forEach((note, i) => {
+        const at = audio.currentTime + i * 0.087,
+          freq = 293.665 * 2 ** (note / 12);
+        for (const factor of [1, 2.007]) {
+          const osc = audio.createOscillator(),
+            gain = audio.createGain();
+          osc.frequency.value = freq * factor;
+          gain.gain.setValueAtTime(0.00001, at);
+          gain.gain.exponentialRampToValueAtTime(factor === 1 ? 0.09 : 0.022, at + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.00001, at + 1.1);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(at);
+          osc.stop(at + 1.14);
+        }
+      });
+    } catch {
+      sound = false;
+      notice('Audio is unavailable. The theatre still works.');
+    }
+  }
+  function button(parent, label, markup, action) {
+    const b = document.createElement('button');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    if (markup) b.innerHTML = markup;
+    b.addEventListener('click', action);
+    parent.appendChild(b);
+    return b;
+  }
+  const gallery = plates.map((plate, i) => {
+    const b = button(
+      $('gallery'),
+      plate.title,
+      '<span class="thumb"><canvas width="432" height="270"></canvas><span></span></span>' +
+        '<span class="caption"><i>' +
+        two(i + 1) +
+        '</i> ' +
+        plate.title +
+        '</span>',
+      () => (studio ? add(i) : switchPlate(i))
+    );
+    Theatre.miniature(b.querySelector('canvas'), i);
+    return b;
+  });
+  const skies = plates.map((plate, i) => {
+    const b = button($('skies'), plate.sky, null, () =>
+      change(() => {
+        scene.sky = i;
+      })
+    );
+    b.style.background =
+      'linear-gradient(160deg,' + plate.colors[0] + ',' + plate.colors[1] + ' 60%,' + plate.colors[2] + ')';
+    return b;
+  });
+  const inks = Theatre.inks.map((colors, i) => {
+    const b = button($('inks'), ['Indigo', 'Madder', 'Ochre', 'Jade'][i], null, () =>
+      change(() => {
+        scene.actors[actor].ink = i;
+      })
+    );
+    b.style.background = 'linear-gradient(160deg,' + colors[0] + ',' + colors[1] + ')';
+    return b;
+  });
+  function updateGallery() {
+    const total = runs.filter(solved).length;
+    text('collection', studio ? 'Add a figure' : 'The collection');
+    text(
+      'collection-count',
+      studio
+        ? scene.actors.length + ' / ' + Loom.LIMIT + ' layers'
+        : total + ' of ' + plates.length + ' complete'
+    );
+    gallery.forEach((b, i) => {
+      const done = solved(runs[i]);
+      b.querySelector('.thumb span').innerHTML = studio ? icon('add') : done ? icon('check') : '';
+      b.disabled = studio && scene.actors.length >= Loom.LIMIT;
+      if (studio) b.removeAttribute('aria-pressed');
+      else press(b, i === page);
+      const label =
+        (studio ? 'Add ' : '') + two(i + 1) + ' ' + plates[i].title + (!studio && done ? ' · complete' : '');
+      b.title = label;
+      b.setAttribute('aria-label', label);
+    });
+  }
+  function updatePieces() {
+    const p = puzzle(),
+      pieces = plates[page].pieces,
+      row = $('pieces');
+    if (row.dataset.plate !== String(page)) {
+      row.dataset.plate = page;
+      row.replaceChildren();
+      pieces.forEach((piece, i) =>
+        button(row, piece.name, '<canvas width="184" height="133"></canvas>' + icon('check'), () => choose(i))
+      );
+    }
+    pieces.forEach((piece, i) => {
+      const b = row.children[i],
+        fixed = p.pieces[i].fixed;
+      if (b.dataset.fixed !== String(fixed)) {
+        b.dataset.fixed = String(fixed);
+        b.disabled = fixed;
+        b.querySelector('svg').style.display = fixed ? 'block' : 'none';
+        Theatre.miniature(b.querySelector('canvas'), page, piece, fixed);
+      }
+      press(b, selected === i);
+      const label = i + 1 + '. ' + piece.name + (fixed ? ' · placed' : '');
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    });
+    text('count', p.pieces.filter((a) => a.fixed).length + ' / ' + p.pieces.length);
+    if (selected < 0) return;
+    text('selected', pieces[selected].name);
+    text('rotation', p.pieces[selected].turn * 45 + '°');
+    press($('hint'), hint);
+    $('hint').querySelector('span').textContent = hint ? 'Hide hint' : 'Hint';
+    $('demo').hidden = hint;
+    $('assist').hidden = !hint;
+    $('demo').innerHTML = lesson ? icon('close') + 'Stop preview' : icon('play') + 'Watch a move';
+  }
+  function updateStudio() {
+    const a = scene.actors[actor];
+    text('layers', scene.actors.length + ' / ' + Loom.LIMIT);
+    $('layer').replaceChildren(new Option('Lamp · drag the sun', -1));
+    scene.actors.forEach((part, i) => {
+      $('layer').add(new Option(two(i + 1) + ' · ' + plates[part.id].title, i));
+    });
+    $('layer').value = actor;
+    text('sky-name', skyNames[scene.sky]);
+    skies.forEach((b, i) => press(b, scene.sky === i));
+    $('actor-controls').hidden = !a;
+    $('lamp-controls').hidden = !!a;
+    if (!a) return;
+    for (const key of ['scale', 'depth']) {
+      $(key).value = Math.round(a[key] * 100);
+      $(key).nextElementSibling.value = $(key).value + '%';
+    }
+    inks.forEach((b, i) => press(b, a.ink === i));
+    press($('flip'), a.flip);
+    $('front').disabled = actor === scene.actors.length - 1;
+  }
+  function status() {
+    let msg,
+      name = 'hand';
+    if (studio) {
+      msg =
+        actor === -1
+          ? 'Drag the sun to move every shadow.'
+          : 'Drag a figure or the sun handle. Add figures below.';
+      if (!scene.actors.length) msg = 'Choose a figure below to start your print.';
+    } else if (solved(puzzle())) {
+      name = 'check';
+      msg = 'Plate complete. Save a print or remix it in the studio.';
+    } else if (lesson) {
+      name = 'play';
+      msg = 'A rehearsal only. Your puzzle stays as you left it.';
+    } else {
+      const q = nearest(puzzle(), selected);
+      if (q.ready) {
+        name = 'check';
+        msg = 'Release to set the shadow.';
+      } else if (hint || q.near) {
+        name = 'light';
+        msg = q.correction
+          ? 'Turn ' + Math.abs(q.correction * 45) + '° ' + (q.correction > 0 ? 'right.' : 'left.')
+          : 'Move the glass onto its glowing copy.';
+      } else if (aim === selected) msg = 'Tap this piece’s dotted shape, or drag the glass.';
+      else msg = 'Drag the glass. Fit its dark shadow to the dotted shape.';
+    }
+    toggleIcon(document.querySelector('.status'), name);
+    text('message', msg);
+  }
+  function refresh() {
+    dirty = true;
+    press($('theatre'), !studio);
+    press($('studio'), studio);
+    $('puzzle').hidden = studio;
+    $('editing').hidden = !studio;
+    const p = puzzle(),
+      done = solved(p);
+    screen.classList.toggle('complete', !studio && done);
+    screen.setAttribute(
+      'aria-label',
+      studio
+        ? 'Print studio, ' + scene.actors.length + ' figures'
+        : plates[page].title +
+            (done ? ', complete' : ', ' + plates[page].pieces[selected]?.name + ' selected')
+    );
+    toggleIcon($('sound'), sound ? 'sound' : 'mute');
+    press($('sound'), sound);
+    $('sound').title = sound ? 'Mute sound' : 'Enable sound';
+    toggleIcon($('motion'), motion ? 'pause' : 'play');
+    $('motion').title = motion ? 'Pause animation' : 'Play animation';
+    $('motion').setAttribute('aria-label', $('motion').title);
+    $('reset').title = studio ? 'Reset studio (can undo)' : 'Restart plate (can undo)';
+    $('reset').setAttribute('aria-label', studio ? 'Reset studio' : 'Restart plate');
+    $('undo').disabled = !history().back;
+    $('redo').disabled = !history().forward;
+    if (!studio) {
+      text('number', 'Plate ' + two(page + 1) + ' / ' + two(plates.length));
+      text('name', plates[page].title);
+      text('objective', done ? after[page] : messages[page]);
+      $('solving').hidden = done;
+      $('solved').hidden = !done;
+      if (done) {
+        text('done-label', p.pieces.some((a) => a.guided) ? 'Complete with a guide' : 'Plate complete');
+        $('advance').querySelector('span').textContent = runs.every(solved)
+          ? 'Compose a print'
+          : 'Next plate';
+      } else updatePieces();
+    } else updateStudio();
+    updateGallery();
+    status();
+  }
+  function stopPreview() {
+    if (lesson) {
+      lesson = null;
+      dirty = true;
+      notice('');
+    }
+  }
+  function restore(value) {
+    if (studio) {
+      scene = value;
+      actor = Math.min(actor, scene.actors.length - 1);
+    } else {
+      runs[page] = value;
+      selected = firstFree();
+    }
+    hint = false;
+    aim = -1;
+    flash = null;
+  }
+  function cancelDrag() {
+    if (!drag) return;
+    const old = drag;
+    drag = null;
+    if (screen.hasPointerCapture(old.pointer)) screen.releasePointerCapture(old.pointer);
+    screen.classList.remove('moving');
+    restore(old.before);
+    if (studio) actor = old.which;
+    else selected = old.which;
+    refresh();
+  }
+  function clearEffects() {
+    cancelDrag();
+    stopPreview();
+    hint = false;
+    flash = null;
+    notice('');
+    if (range) finishRange();
+  }
+  function record(before) {
+    history().push(before, state());
+    save();
+    refresh();
+  }
+  function change(fn) {
+    clearEffects();
+    const before = copy(state());
+    fn();
+    record(before);
+  }
+  function step(back) {
+    clearEffects();
+    const h = history();
+    restore(back ? h.undo(state()) : h.redo(state()));
+    save();
+    refresh();
+  }
+  function setMode(editing) {
+    clearEffects();
+    aim = -1;
+    studio = editing;
+    if (!studio && puzzle().pieces[selected]?.fixed) selected = firstFree();
+    save();
+    refresh();
+  }
+  function revealScreen() {
+    const box = screen.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight)
+      screen.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  function switchPlate(index) {
+    clearEffects();
+    aim = -1;
+    page = (index + plates.length) % plates.length;
+    selected = firstFree();
+    save();
+    refresh();
+    revealScreen();
+    announce(plates[page].title + ' · ' + (selected < 0 ? 'complete' : messages[page]));
+  }
+  function choose(index) {
+    if (studio || !puzzle().pieces[index] || puzzle().pieces[index].fixed) return;
+    clearEffects();
+    selected = index;
+    aim = index;
+    refresh();
+    announce(plates[page].pieces[index].name + ', ' + puzzle().pieces[index].turn * 45 + ' degrees');
+  }
+  function add(id) {
+    change(() => {
+      if (Loom.add(scene, id)) actor = scene.actors.length - 1;
+    });
+    revealScreen();
+    chime(id);
+    announce('Added ' + plates[id].title);
+  }
+  function place(guide = false) {
+    const p = puzzle(),
+      i = selected;
+    if (!dock(p, i, guide)) {
+      if (nearest(p, i).near) notice('Right place. Rotate the glass.');
+      return;
+    }
+    const last = solved(p),
+      piece = plates[page].pieces[i];
+    const [x, y] = last ? [480, 260] : piece.at;
+    flash = motion ? { x, y, seed: 21 + i, last, start: performance.now() } : null;
+    selected = firstFree();
+    hint = false;
+    aim = -1;
+    chime(i + page, last);
+    announce(
+      last
+        ? plates[page].title + ' complete.'
+        : piece.name + ' placed. ' + plates[page].pieces[selected].name + ' selected.'
+    );
+  }
+  function rotate(delta = 1) {
+    if (drag || (!studio && selected === -1)) return;
+    const hinted = hint;
+    change(() => {
+      if (studio) {
+        const a = scene.actors[actor];
+        if (a) a.turn = degrees(a.turn + delta);
+      } else {
+        hint = hinted;
+        const a = puzzle().pieces[selected];
+        move(puzzle(), selected, ...a.xy, delta);
+        place();
+        if (!a.fixed) announce('Angle ' + a.turn * 45 + ' degrees.');
+      }
+    });
+  }
+  function toggleHint() {
+    if (studio || selected < 0 || drag) return;
+    stopPreview();
+    hint = !hint;
+    refresh();
+    announce($('message').textContent);
+  }
+  function preview() {
+    if (lesson) {
+      stopPreview();
+      refresh();
+      return;
+    }
+    clearEffects();
+    if (selected < 0) return;
+    const a = puzzle().pieces[selected],
+      target = unproject(plates[page].pieces[selected].at, plates[page].light);
+    lesson = { start: performance.now(), original: copy(a), target };
+    revealScreen();
+    notice('Preview · ' + plates[page].pieces[selected].name, 0);
+    refresh();
+  }
+  function showLesson(now) {
+    const p = copy(puzzle()),
+      a = p.pieces[selected],
+      elapsed = (now - lesson.start) / 1000;
+    const u = Loom.clamp((elapsed - 0.3) / 1.6, 0, 1),
+      ease = u * u * (3 - 2 * u);
+    let turn = lesson.original.turn;
+    if (turn > 4) turn -= 8;
+    a.turn = turn * (1 - ease);
+    a.xy = lesson.original.xy.map((n, i) => n + (lesson.target[i] - n) * ease);
+    if (elapsed >= 2.1) dock(p, selected, true);
+    if (elapsed >= 3.12) {
+      stopPreview();
+      refresh();
+      return puzzle();
+    }
+    return p;
+  }
+  function render(now) {
+    const elapsed = now - last;
+    if (!document.hidden && (dirty || ((motion || lesson || flash) && elapsed > 31))) {
+      if (motion) time += Math.min(64, elapsed) / 1000;
+      last = now;
+      if (flash) {
+        flash.age = (now - flash.start) / 970;
+        if (flash.age >= 1) flash = null;
+      }
+      const p = lesson ? showLesson(now) : puzzle();
+      Theatre.render(screen, {
+        p,
+        s: studio ? scene : null,
+        selected: studio ? actor : selected,
+        t: time,
+        dragging: !!drag,
+        hint,
+        flash,
+      });
+      dirty = false;
+    }
+    requestAnimationFrame(render);
+  }
+  function resize() {
+    const box = screen.getBoundingClientRect();
+    const width = Math.max(640, Math.min(1920, Math.round(box.width * Math.max(1.5, devicePixelRatio))));
+    if (screen.width !== width) {
+      screen.width = width;
+      screen.height = Math.round((width * H) / W);
+      dirty = true;
+    }
+  }
+  function xy(e) {
+    const r = screen.getBoundingClientRect();
+    return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height];
+  }
+  const currentXY = () =>
+    studio ? (actor === -1 ? scene.light : scene.actors[actor].xy) : puzzle().pieces[selected].xy;
+  function reposition(x, y) {
+    if (studio) {
+      if (actor === -1) scene.light = point(x, y, 28);
+      else scene.actors[actor].xy = point(x, y);
+    } else move(puzzle(), selected, x, y);
+    dirty = true;
+    status();
+  }
+  // A fast drag is artwork input, not a page fling that consumes the next toolbar tap.
+  screen.addEventListener(
+    'touchmove',
+    (e) => {
+      if (drag && e.cancelable) e.preventDefault();
+    },
+    { passive: false }
+  );
+  screen.addEventListener('pointerdown', (e) => {
+    if (drag || e.button !== 0 || !e.isPrimary || (!studio && solved(puzzle()))) return;
+    e.preventDefault();
+    stopPreview();
+    notice('');
+    screen.focus({ preventScroll: true });
+    const pos = xy(e),
+      pad = Math.min(35, (13 * W) / screen.clientWidth);
+    const hit = studio ? Theatre.pickActor(scene, pos, pad) : Theatre.pickPiece(puzzle(), pos, selected, pad);
+    const empty = studio ? hit === -2 : hit === -1;
+    // A selected target can lie underneath another piece on a narrow screen.
+    // A tap honors the explicit selection; a drag always moves what was grabbed.
+    const wanted =
+      !studio &&
+      (aim === selected || hit === selected || hint) &&
+      Theatre.onTarget(puzzle(), selected, pos, 4)
+        ? selected
+        : -1;
+    if (!empty) {
+      if (studio) actor = hit;
+      else if (selected !== hit) {
+        selected = hit;
+        hint = false;
+      }
+    }
+    const start = currentXY();
+    drag = {
+      pointer: e.pointerId,
+      before: copy(state()),
+      at: pos,
+      grab: start.map((a, i) => a - pos[i]),
+      moved: false,
+      empty,
+      which: studio ? actor : selected,
+      pad,
+      wanted,
+    };
+    screen.setPointerCapture(e.pointerId);
+    screen.classList.add('moving');
+    refresh();
+  });
+  function dragTo(e) {
+    if (!drag || drag.pointer !== e.pointerId) return;
+    const pos = xy(e);
+    if (Math.hypot(pos[0] - drag.at[0], pos[1] - drag.at[1]) > 5) drag.moved = true;
+    if (drag.moved && !drag.empty) reposition(pos[0] + drag.grab[0], pos[1] + drag.grab[1]);
+  }
+  screen.addEventListener('pointermove', dragTo);
+  screen.addEventListener('pointerup', (e) => {
+    if (!drag || drag.pointer !== e.pointerId) return;
+    dragTo(e);
+    const d = drag;
+    drag = null;
+    screen.classList.remove('moving');
+    if (screen.hasPointerCapture(e.pointerId)) screen.releasePointerCapture(e.pointerId);
+    aim = -1;
+    if (!d.moved && d.wanted >= 0) {
+      selected = d.wanted;
+      reposition(...unproject(plates[page].pieces[selected].at, plates[page].light));
+    } else if (d.empty && !d.moved) {
+      const pos = xy(e);
+      if (studio) reposition(...pos);
+      else if (Theatre.onTarget(puzzle(), selected, pos, d.pad)) {
+        reposition(...unproject(plates[page].pieces[selected].at, plates[page].light));
+      } else notice('Choose a piece, then tap its dotted shape.');
+    }
+    if (!studio) place();
+    record(d.before);
+  });
+  for (const event of ['pointercancel', 'lostpointercapture'])
+    screen.addEventListener(event, (e) => {
+      if (drag?.pointer === e.pointerId) cancelDrag();
+    });
+  window.addEventListener('blur', cancelDrag);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelDrag();
+    else dirty = true;
+  });
+
+  function finishRange() {
+    if (!range) return;
+    const before = range;
+    range = null;
+    record(before);
+  }
+  for (const key of ['scale', 'depth']) {
+    $(key).addEventListener('input', (e) => {
+      if (actor < 0) return;
+      range ||= copy(scene);
+      scene.actors[actor][key] = Number(e.target.value) / 100;
+      e.target.nextElementSibling.value = e.target.value + '%';
+      dirty = true;
+    });
+    $(key).addEventListener('change', finishRange);
+    $(key).addEventListener('blur', finishRange);
+  }
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob),
+      link = document.createElement('a');
+    link.download = name;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  function print() {
+    const result = document.createElement('canvas');
+    result.width = 2880;
+    result.height = 1800;
+    Theatre.render(result, { p: puzzle(), s: studio ? scene : null, t: time, clean: true });
+    const name = studio ? 'studio' : plates[page].title.toLowerCase().replaceAll(' ', '-');
+    result.toBlob((blob) => {
+      if (blob) download(blob, 'umbra-loom-' + name + '.png');
+      else notice('PNG export is unavailable.');
+    }, 'image/png');
+  }
+  $('file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 32768) throw new Error();
+      const next = Loom.readStudio(JSON.parse(await file.text()));
+      if (!next) throw new Error();
+      if (!studio) return;
+      change(() => {
+        scene = next;
+        actor = next.actors.length - 1;
+      });
+      notice('Scene opened. Undo restores the last print.');
+    } catch {
+      notice('Choose an Umbra Loom scene (JSON).', 3300);
+    }
+  });
+  $('theatre').onclick = () => setMode(false);
+  $('studio').onclick = () => setMode(true);
+  $('next').onclick = () => switchPlate(page + 1);
+  $('prev').onclick = () => switchPlate(page - 1);
+  $('turnleft').onclick = () => rotate(-1);
+  $('rotate').onclick = () => rotate();
+  $('spin').onclick = () => rotate();
+  $('hint').onclick = toggleHint;
+  $('assist').onclick = () => change(() => place(true));
+  $('demo').onclick = preview;
+  $('undo').onclick = () => step(true);
+  $('redo').onclick = () => step(false);
+  $('reset').onclick = () =>
+    change(() => {
+      aim = -1;
+      if (studio) {
+        scene = Loom.studio(scene.sky);
+        actor = 0;
+      } else {
+        runs[page] = Loom.puzzle(page);
+        selected = 0;
+      }
+    });
+  $('advance').onclick = () => {
+    if (runs.every(solved)) {
+      setMode(true);
+      return;
+    }
+    for (let i = 1; i < plates.length; i++)
+      if (!solved(runs[(page + i) % plates.length])) {
+        switchPlate(page + i);
+        break;
+      }
+  };
+  $('remix').onclick = () => {
+    setMode(true);
+    change(() => {
+      scene = Loom.studio(page);
+      actor = 0;
+    });
+    notice('Remix ready. Undo restores your last print.');
+  };
+  $('print').onclick = print;
+  $('export').onclick = print;
+  $('save').onclick = () =>
+    download(new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' }), 'umbra-loom.json');
+  $('open').onclick = () => $('file').click();
+  $('layer').onchange = (e) => {
+    actor = Number(e.target.value);
+    refresh();
+  };
+  $('flip').onclick = () =>
+    change(() => {
+      scene.actors[actor].flip = !scene.actors[actor].flip;
+    });
+  $('front').onclick = () =>
+    change(() => {
+      scene.actors.push(scene.actors.splice(actor, 1)[0]);
+      actor = scene.actors.length - 1;
+    });
+  $('delete').onclick = () =>
+    change(() => {
+      scene.actors.splice(actor, 1);
+      actor = Math.min(actor, scene.actors.length - 1);
+    });
+  $('sound').onclick = () => {
+    sound = !sound;
+    if (sound) chime(2);
+    save();
+    refresh();
+  };
+  $('motion').onclick = () => {
+    motion = !motion;
+    if (!motion) {
+      flash = null;
+      stopPreview();
+    }
+    save();
+    refresh();
+  };
+  reducedMotion.addEventListener?.('change', (e) => {
+    if (e.matches) {
+      motion = false;
+      flash = null;
+      refresh();
+    }
+  });
+  $('help').onclick = () => {
+    cancelDrag();
+    stopPreview();
+    refresh();
+    $('manual').showModal();
+  };
+  $('close').onclick = () => $('manual').close();
+  $('manual').addEventListener('click', (e) => {
+    const b = $('manual').getBoundingClientRect();
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
+      $('manual').close();
+  });
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+  document.addEventListener('keydown', (e) => {
+    if ($('manual').open || e.altKey || e.defaultPrevented) return;
+    const key = e.key.toLowerCase();
+    if (key === 'escape') {
+      clearEffects();
+      refresh();
+      return;
+    }
+    if (drag) return;
+    if (e.ctrlKey || e.metaKey) {
+      if (key === 'z') {
+        e.preventDefault();
+        step(!e.shiftKey);
+      }
+      return;
+    }
+    if (e.target.matches('select,input')) return;
+    if (key === '?') {
+      e.preventDefault();
+      $('help').click();
+      return;
+    }
+    if (key === 'h') {
+      e.preventDefault();
+      toggleHint();
+      return;
+    }
+    if (key === 'r') {
+      e.preventDefault();
+      rotate(e.shiftKey ? -1 : 1);
+      return;
+    }
+    if (!studio && /^[1-5]$/.test(key)) {
+      choose(Number(key) - 1);
+      return;
+    }
+    if (studio && actor >= 0 && (key === 'delete' || key === 'backspace')) {
+      e.preventDefault();
+      $('delete').click();
+      return;
+    }
+    const dir = moves[e.key];
+    if (!dir || (!studio && selected < 0) || (e.repeat && !studio && e.code !== heldKey)) return;
+    if (!e.repeat) heldKey = e.code;
+    e.preventDefault();
+    stopPreview();
+    notice('');
+    const stepSize = e.shiftKey ? 28 : 7,
+      before = copy(state()),
+      pos = currentXY();
+    reposition(pos[0] + dir[0] * stepSize, pos[1] + dir[1] * stepSize);
+    if (!studio) {
+      const old = selected;
+      place();
+      if (old !== selected) heldKey = '';
+    }
+    record(before);
+  });
+  let heldKey = '';
+  document.addEventListener('keyup', (e) => {
+    if (e.code === heldKey) heldKey = '';
+  });
+  new ResizeObserver(resize).observe(screen);
+  resize();
+  refresh();
+  requestAnimationFrame(render);
+})();
+</script>
+  </body>
+</html>
